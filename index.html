@@ -1,103 +1,311 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ArmasBuilt | Electronics & Board Restoration</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ArmasBuilt Tech Solutions — troubleshooting, setup, repair, networking, security, software, and practical technology guides.">
+  <meta name="theme-color" content="#090a0c">
+  <title>ArmasBuilt Tech Solutions | Technology Solved.</title>
 
-    <meta property="og:title" content="ArmasBuilt | Electronics & Board Restoration">
-    <meta property="og:description" content="Specialized micro-soldering, damage recovery, and high-end tech restoration.">
-    <meta property="og:url" content="https://armasbuilt.com/">
-    <meta property="og:type" content="website">
-    
-    <meta property="og:image" content="https://armasbuilt.com/social-preview.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://armasbuilt.com/social-preview.jpg">
-   <link rel="stylesheet" href="style.css">
-
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="script.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <img src="armasbuilt-shield.png" alt="ArmasBuilt" class="main-logo">
-            <h1>Armas&bull;Built</h1>
-            <p class="tagline">Electronics & Board Restoration</p>
-            
-            <nav style="margin-top: 25px; text-align: center; position: relative; z-index: 9999;">
-                <a href="index.html" style="color: #a855f7; margin: 0 10px; text-decoration: none; font-weight: bold; text-transform: uppercase; cursor: pointer; display: inline-block; padding: 10px;">Home</a>
-                <a href="store.html" style="color: #a855f7; margin: 0 10px; text-decoration: none; font-weight: bold; text-transform: uppercase; cursor: pointer; display: inline-block; padding: 10px;">Store</a>
-                <a href="standard.html" style="color: #a855f7; margin: 0 10px; text-decoration: none; font-weight: bold; text-transform: uppercase; cursor: pointer; display: inline-block; padding: 10px;">The Standard</a>
-                <a href="guides/index.html" style="color: #a855f7; margin: 0 10px; text-decoration: none; font-weight: bold; text-transform: uppercase; cursor: pointer; display: inline-block; padding: 10px;">Guides</a>
-            </nav>
+  <a class="skip-link" href="#main">Skip to content</a>
 
+  <header class="site-header" id="top">
+    <div class="container nav-shell">
+      <a class="brand" href="#home" aria-label="ArmasBuilt Tech Solutions home">
+        <span class="brand-name">ARMAS<span>BUILT</span></span>
+        <span class="brand-sub">TECH SOLUTIONS</span>
+      </a>
+
+      <button class="menu-button" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="#home">Home</a>
+        <a href="#services">Services</a>
+        <a href="#guides">Guides</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+        <a class="button nav-cta" href="#contact">Get Help</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home">
+      <div class="hero-grid-overlay" aria-hidden="true"></div>
+      <div class="container hero-layout">
+        <div class="hero-copy reveal">
+          <p class="eyebrow">ARMASBUILT TECH SOLUTIONS</p>
+          <h1>TECHNOLOGY<br><span>SOLVED.</span></h1>
+          <p class="lead">
+            From troubleshooting and tech support to repairs, setup, networking, and security —
+            ArmasBuilt Tech Solutions helps you get your technology working the way it should.
+          </p>
+          <div class="button-row">
+            <a class="button" href="#services">Our Services <span>→</span></a>
+            <a class="button button-outline" href="#contact">Contact Us <span>→</span></a>
+          </div>
+        </div>
+
+        <div class="hero-image-wrap reveal">
+          <img class="hero-image" src="assets/hero-tech.jpg" alt="High-performance desktop computer with red illuminated cooling fan">
+          <div class="image-glow" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <div class="quick-services">
+        <div class="container quick-grid">
+          <a class="quick-card" href="#support">
+            <span class="line-icon">◉</span>
+            <strong>Tech Support</strong>
+            <small>Troubleshoot hardware & software issues</small>
+          </a>
+          <a class="quick-card" href="#setup">
+            <span class="line-icon">▣</span>
+            <strong>Setup & Install</strong>
+            <small>Devices, software, systems & more</small>
+          </a>
+          <a class="quick-card" href="#repair">
+            <span class="line-icon">⚒</span>
+            <strong>Repairs</strong>
+            <small>Computers, laptops & electronics</small>
+          </a>
+          <a class="quick-card" href="#networking">
+            <span class="line-icon">⌁</span>
+            <strong>Networking</strong>
+            <small>Wi-Fi, routers, Ethernet, VPNs & DNS</small>
+          </a>
+          <a class="quick-card" href="#security">
+            <span class="line-icon">◇</span>
+            <strong>Security & Backup</strong>
+            <small>Protect data, accounts & devices</small>
+          </a>
+          <a class="quick-card" href="#guides">
+            <span class="line-icon">☷</span>
+            <strong>Guides & Tutorials</strong>
+            <small>Practical step-by-step solutions</small>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section services-section" id="services">
+      <div class="circuit-bg" aria-hidden="true"></div>
+      <div class="container">
+        <header class="section-heading reveal">
+          <p class="eyebrow">WHAT WE DO</p>
+          <h2>OUR SERVICES</h2>
+          <span class="red-rule"></span>
         </header>
 
-        <div class="section-title">Specialized Services</div>
-        <div class="grid">
-            <div class="card">
-                <h3>Technical & Board Level</h3>
-                <ul>
-                    <li><strong>Micro-Soldering:</strong> Board-level repair and FPC connector fixes via secure mail-in.</li>
-                    <li><strong>Damage Recovery:</strong> Ultrasonic cleaning, liquid damage mitigation, and trace restoration.</li>
-                    <li><strong>Console & High-End Tech:</strong> Thermal overhaul, deep-cleaning, and mechanical restoration.</li>
-                </ul>
-            </div>
+        <div class="service-grid">
+          <article class="service-card reveal" id="support">
+            <span class="service-icon">◉</span>
+            <h3>Tech Support & Troubleshooting</h3>
+            <p>Diagnose and resolve hardware, software, performance, peripheral, crash, error, and everyday technology problems.</p>
+            <a href="#contact">Learn More →</a>
+          </article>
 
-            <div class="card">
-                <h3>Devices & Hardware</h3>
-                <ul>
-                    <li><strong>Smartphones:</strong> Screen, Battery, and Charging Port replacement.</li>
-                    <li><strong>Computers:</strong> Hardware diagnostics, hinge repairs, and component level swaps.</li>
-                    <li><strong>Board-Level Diagnostics:</strong> Advanced troubleshooting of control boards and logic circuits.</li>
-                </ul>
-            </div>
+          <article class="service-card reveal" id="setup">
+            <span class="service-icon">⚙</span>
+            <h3>Setup & Installation</h3>
+            <p>New computers, phones, tablets, printers, TVs, smart devices, operating systems, software, upgrades, and data transfers.</p>
+            <a href="#contact">Learn More →</a>
+          </article>
+
+          <article class="service-card reveal">
+            <span class="service-icon">▤</span>
+            <h3>Computer & Electronics Repair</h3>
+            <p>Diagnostics, upgrades, component replacement, cleaning, maintenance, and select smaller electronics repairs.</p>
+            <a href="#repair">Learn More →</a>
+          </article>
+
+          <article class="service-card reveal" id="networking">
+            <span class="service-icon">⌁</span>
+            <h3>Networking & Wi-Fi</h3>
+            <p>Wi-Fi troubleshooting, routers, mesh systems, Ethernet, home networks, VPN and DNS configuration, and connectivity issues.</p>
+            <a href="#contact">Learn More →</a>
+          </article>
+
+          <article class="service-card reveal" id="security">
+            <span class="service-icon">◇</span>
+            <h3>Security, Privacy & Backup</h3>
+            <p>Password managers, MFA, security keys, backups, device hardening, account security, and privacy-focused configurations.</p>
+            <a href="#contact">Learn More →</a>
+          </article>
+
+          <article class="service-card reveal" id="software">
+            <span class="service-icon">⌘</span>
+            <h3>Software & Systems</h3>
+            <p>Windows and Linux installation, drivers, software setup, configuration, updates, optimization, and troubleshooting.</p>
+            <a href="#contact">Learn More →</a>
+          </article>
         </div>
 
-        <div class="section-title">Nationwide Mail-In Process</div> 
-        <div class="process-grid">
-            <div class="card step">
-                <span class="step-num">01</span>
-                <strong>Quote</strong>
-                <p style="font-size: 0.8rem;">Submit device details for a repair estimate.</p>
-            </div>
-            <div class="card step">
-                <span class="step-num">02</span>
-                <strong>Ship</strong>
-                <p style="font-size: 0.8rem;">Pack your gear and send it to our lab.</p>
-            </div>
-            <div class="card step">
-                <span class="step-num">03</span>
-                <strong>Restore</strong>
-                <p style="font-size: 0.8rem;">Expert repair, testing, and return shipping.</p>
-            </div>
+        <div class="guide-feature reveal" id="guides">
+          <div class="guide-feature-icon">☷</div>
+          <div>
+            <p class="eyebrow">KNOWLEDGE BASE</p>
+            <h3>Guides & Tutorials</h3>
+            <p>Free step-by-step walkthroughs designed to help you solve problems, understand your gear, and take control of your technology.</p>
+          </div>
+          <a class="button button-outline" href="#guide-list">View Guides →</a>
         </div>
 
-        <div class="guarantee-box">
-            <span class="policy-highlight">Restoration Guarantee:</span> No Fix, No Fee Policy Applies to All Board Repairs
+        <div class="guide-grid" id="guide-list">
+          <article class="mini-guide reveal">
+            <span>01</span>
+            <h3>Speed Up a Slow PC</h3>
+            <p>A practical checklist for startup apps, storage, updates, temperatures, memory, and common performance bottlenecks.</p>
+          </article>
+          <article class="mini-guide reveal">
+            <span>02</span>
+            <h3>Secure Your Accounts</h3>
+            <p>Build a stronger setup using unique passwords, a password manager, MFA, recovery codes, and security keys.</p>
+          </article>
+          <article class="mini-guide reveal">
+            <span>03</span>
+            <h3>Fix Common Wi-Fi Problems</h3>
+            <p>Work through placement, interference, router configuration, cabling, DNS, and device-specific connectivity problems.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section about-section" id="about">
+      <div class="container about-layout">
+        <div class="about-copy reveal">
+          <p class="eyebrow">WHO WE ARE</p>
+          <h2>ABOUT ARMASBUILT</h2>
+          <span class="red-rule left"></span>
+          <p>
+            ArmasBuilt Tech Solutions is built around a passion for technology, troubleshooting, and practical problem solving.
+            Technology should make life easier — not harder.
+          </p>
+          <p>
+            The goal is simple: provide straightforward, reliable tech support, setup, troubleshooting, repair, and solutions
+            that fit the problem instead of pushing unnecessary products or services.
+          </p>
+          <div class="signature">ArmasBuilt</div>
         </div>
 
-        <div class="section-title">Hardware Restoration Shop</div>
-        <div class="grid">
-            <div class="card">
-                <h3>The Refurbishment Lab</h3>
-                <p>I specialize in sourcing vintage, damaged, or dated hardware, restoring it to factory standards (or better), and offering it for sale. Each piece is quality tested and professionally rebuilt.</p>
-            </div>
+        <div class="about-image-card reveal">
+          <img src="assets/about-workbench.jpg" alt="Dark electronics workbench with tools, microscope, desktop computer, and ArmasBuilt display">
+        </div>
+      </div>
+
+      <div class="values-strip">
+        <div class="container values-grid">
+          <div><strong>Quality</strong><span>Focused Work</span></div>
+          <div><strong>Straightforward</strong><span>Pricing</span></div>
+          <div><strong>Honest</strong><span>Diagnostics</span></div>
+          <div><strong>Customer</strong><span>Focused</span></div>
+          <div><strong>Always</strong><span>Learning</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section repair-section" id="repair">
+      <div class="container repair-layout">
+        <div class="repair-copy reveal">
+          <p class="eyebrow">HARDWARE HELP</p>
+          <h2>COMPUTER & ELECTRONICS REPAIR</h2>
+          <span class="red-rule left"></span>
+          <p>Services can include:</p>
+          <ul class="check-list">
+            <li>Diagnostic troubleshooting</li>
+            <li>Hardware replacement and upgrades</li>
+            <li>RAM and storage upgrades</li>
+            <li>Laptop and desktop repair</li>
+            <li>Game console troubleshooting</li>
+            <li>Cleaning and preventative maintenance</li>
+            <li>Select small electronics repairs</li>
+          </ul>
+
+          <div class="notice-card">
+            <strong>NO FIX, NO PAY*</strong>
+            <span>*Available on select repair types when agreed upon before work begins.</span>
+          </div>
+
+          <p class="small-note">
+            Advanced board-level and soldering services are not currently advertised and can be added later as capabilities and equipment expand.
+          </p>
         </div>
 
-        <div class="cta-box">
-            <h2 style="margin-top: 0;">Laboratory Status</h2>
-            <p style="margin-bottom: 25px;">ArmasBuilt is currently in the R&D and Infrastructure phase. We are fine-tuning our workflow to ensure the highest standard of precision for future mail-in and local Sacramento services.</p>
-            <div class="status-badge">
-                Service Launch: Coming Soon
-            </div>
+        <div class="repair-image-card reveal">
+          <img src="assets/repair-hardware.jpg" alt="Close-up computer hardware being inspected during electronics repair">
+          <div class="repair-badge">DIAGNOSE • REPAIR • UPGRADE</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact-section" id="contact">
+      <div class="container contact-layout">
+        <div class="contact-copy reveal">
+          <p class="eyebrow">NEED HELP?</p>
+          <h2>GET IN TOUCH</h2>
+          <span class="red-rule left"></span>
+          <p>
+            Have a question or need help with your technology? Tell us what is going on and include the device, symptoms,
+            and anything you have already tried.
+          </p>
+
+          <div class="contact-points">
+            <div><span>✉</span><p><strong>Email</strong><small>support@armasbuilt.com</small></p></div>
+            <div><span>⌖</span><p><strong>Service</strong><small>Local & remote support</small></p></div>
+            <div><span>◷</span><p><strong>Availability</strong><small>By appointment</small></p></div>
+          </div>
         </div>
 
-        <div class="footer">
-            <p>&copy; 2026 ArmasBuilt. Sacramento, CA.<br>Professional Electronic Restoration & Refurbishment Services.</p>
-        </div>
+        <form class="contact-form reveal" id="contact-form">
+          <div class="field-row">
+            <label>
+              <span>Name</span>
+              <input type="text" name="name" autocomplete="name" required placeholder="Your name">
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" name="email" autocomplete="email" required placeholder="you@example.com">
+            </label>
+          </div>
+
+          <label>
+            <span>Phone <small>(optional)</small></span>
+            <input type="tel" name="phone" autocomplete="tel" placeholder="Your phone number">
+          </label>
+
+          <label>
+            <span>How can we help?</span>
+            <textarea name="message" rows="7" required placeholder="Device, problem, symptoms, and what you have tried..."></textarea>
+          </label>
+
+          <button class="button form-button" type="submit">Send Message →</button>
+          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          <p class="form-disclaimer">
+            Demo form for the school project. Connect Formspree, Netlify Forms, a serverless function, or your own backend before publishing it as a live contact form.
+          </p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-layout">
+      <a class="brand footer-brand" href="#top">
+        <span class="brand-name">ARMAS<span>BUILT</span></span>
+        <span class="brand-sub">TECH SOLUTIONS</span>
+      </a>
+      <p>Technology Solved.</p>
+      <p>© <span id="year"></span> ArmasBuilt Tech Solutions.</p>
     </div>
+  </footer>
 </body>
 </html>
