@@ -385,7 +385,7 @@
       line-height: 1.4;
     }
 
-    /* Mon/Wed Bar Grip Switcher */
+    /* Variation Selector Cards */
     .grip-card {
       background: var(--surface-slate);
       border: 1px solid var(--border-crisp);
@@ -1258,18 +1258,58 @@
       text-transform: uppercase;
     }
 
-    .apply-all-btn {
-      min-height: 46px;
-      width: 100%;
-      border-radius: 8px;
-      background: var(--accent-cyan-glow);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: var(--accent-cyan);
+    .apply-all-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-crisp);
+      border-radius: 9px;
+      padding: 10px 12px;
+      min-height: 48px;
+      cursor: pointer;
+    }
+
+    .apply-all-label {
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 800;
+      color: var(--accent-cyan);
       text-transform: uppercase;
       letter-spacing: 0.03em;
+    }
+
+    .apply-all-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .toggle-pill {
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--surface-slate);
+      border: 1px solid var(--border-bright);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      transition: background 0.2s, border-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .toggle-pill.on {
+      background: var(--accent-cyan);
+      border-color: var(--accent-cyan);
+      justify-content: flex-end;
+    }
+
+    .toggle-knob {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
     }
 
     /* Form Guide Modal Elements */
@@ -1410,8 +1450,8 @@
 
       <!-- Primary Split Tabs -->
       <div class="split-tabs">
-        <button type="button" class="split-tab active" id="tabMonWed" data-action="select-split" data-split="monWed">MON / WED (UPPER)</button>
-        <button type="button" class="split-tab" id="tabTueThu" data-action="select-split" data-split="tueThu">TUE / THU (LEGS &amp; CORE)</button>
+        <button type="button" class="split-tab active" id="tabUpper" data-action="select-split" data-split="upper">MON / WED (UPPER)</button>
+        <button type="button" class="split-tab" id="tabLower" data-action="select-split" data-split="lower">TUE / THU (LEGS &amp; CORE)</button>
       </div>
 
       <!-- Session Sub-Tabs + History -->
@@ -1445,7 +1485,7 @@
       <div class="grip-card hidden" id="pushupCard">
         <div>
           <span class="grip-label">PUSH-UP SELECTOR</span>
-          <span class="grip-sub">Tracks weights &amp; reps separately per stance</span>
+          <span class="grip-sub">Log Diamond, Normal, Wide, or any mix together</span>
         </div>
         <div class="grip-switch">
           <button type="button" class="grip-btn" id="btnPushDiamond" data-action="set-pushup-stance" data-stance="diamond">DIAMOND</button>
@@ -1539,14 +1579,22 @@
         <button type="button" class="modal-close" data-action="close-modal">&#10005;</button>
       </div>
 
+      <div class="apply-all-row" data-action="toggle-apply-all">
+        <div>
+          <div class="apply-all-label">APPLY TO ALL SETS</div>
+          <div class="apply-all-sub">Update every set of this exercise in one tap</div>
+        </div>
+        <div class="toggle-pill on" id="applyAllToggle">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+
       <div class="weight-grid" id="weightGrid"></div>
 
       <div class="custom-row">
         <input type="number" inputmode="decimal" min="0" max="300" id="customWeightInput" class="custom-input" placeholder="Custom lbs..." />
         <button type="button" class="custom-apply-btn" data-action="apply-custom-weight">APPLY</button>
       </div>
-
-      <button type="button" class="apply-all-btn" data-action="apply-weight-all">APPLY TO ALL SETS OF THIS EXERCISE</button>
     </div>
   </div>
 
@@ -1584,9 +1632,9 @@
       // 1. SAFE LOCAL STORAGE WITH MEMORY FALLBACK
       // ==========================================
       var memoryStore = {};
-      var KEY_WORKOUTS = "armasbuilt_wt_workouts_v6";
-      var KEY_HISTORY = "armasbuilt_wt_history_v6";
-      var KEY_UI = "armasbuilt_wt_ui_v6";
+      var KEY_WORKOUTS = "armasbuilt_wt_workouts_v7";
+      var KEY_HISTORY = "armasbuilt_wt_history_v7";
+      var KEY_UI = "armasbuilt_wt_ui_v7";
 
       function readStorage(key) {
         try {
@@ -1604,11 +1652,12 @@
       }
 
       // ==========================================
-      // 2. EXACT MON–THU WORKOUT SPLIT & EXERCISES
+      // 2. MON–THU WORKOUT SPLIT & EXERCISES
       // ==========================================
       var DEFAULT_ROUTINES = {
-        monWed: {
-          "8:00 AM": {
+        upper: {
+          "800": {
+            timeLabel: "8:00 AM",
             title: "Back & Pull Strength",
             short: "BACK",
             tip: "Mon: Overhand Pull-Ups • Wed: Underhand Chin-Ups. Control 2–3s negatives.",
@@ -1624,9 +1673,8 @@
             ],
             exercises: [
               {
-                id: "mw8_bar",
+                id: "up8_bar",
                 name: "Pull-Ups",
-                badge: "3x8-12 • BW",
                 isBodyweight: true,
                 unit: "reps",
                 restSeconds: 90,
@@ -1638,9 +1686,8 @@
                 ]
               },
               {
-                id: "mw8_rows",
+                id: "up8_rows",
                 name: "Dumbbell Row",
-                badge: "3x10-12 • Each Arm",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 60,
@@ -1653,7 +1700,8 @@
               }
             ]
           },
-          "10:30 AM": {
+          "1030": {
+            timeLabel: "10:30 AM",
             title: "Chest & Push Strength",
             short: "CHEST",
             tip: "Keep elbows tucked at 45° with full chest stretch at the bottom.",
@@ -1674,9 +1722,8 @@
             ],
             exercises: [
               {
-                id: "mw10_pushups",
+                id: "up10_pushups",
                 name: "Push-Ups (Normal)",
-                badge: "3x15-20 • BW",
                 isBodyweight: true,
                 unit: "reps",
                 restSeconds: 60,
@@ -1688,9 +1735,8 @@
                 ]
               },
               {
-                id: "mw10_bench",
+                id: "up10_bench",
                 name: "Dumbbell Bench Press",
-                badge: "3x10-12 • Per Hand",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 90,
@@ -1703,15 +1749,15 @@
               }
             ]
           },
-          "1:00 PM": {
+          "1300": {
+            timeLabel: "1:00 PM",
             title: "Arms & Shoulders",
             short: "ARMS & SHOULDERS",
             tip: "9 total sets with tight rest windows to finish inside 15 minutes.",
             exercises: [
               {
-                id: "mw1_press",
+                id: "up1_press",
                 name: "Dumbbell Shoulder Press",
-                badge: "3x10-12 • Per Hand",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 90,
@@ -1723,9 +1769,8 @@
                 ]
               },
               {
-                id: "mw1_curls",
+                id: "up1_curls",
                 name: "Dumbbell Bicep Curl",
-                badge: "3x10-12 • Per Hand",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 60,
@@ -1737,9 +1782,8 @@
                 ]
               },
               {
-                id: "mw1_laterals",
+                id: "up1_laterals",
                 name: "Dumbbell Lateral Raise",
-                badge: "3x12-15 • Per Hand",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 60,
@@ -1753,16 +1797,16 @@
             ]
           }
         },
-        tueThu: {
-          "8:00 AM": {
+        lower: {
+          "800": {
+            timeLabel: "8:00 AM",
             title: "Quads & Calves",
             short: "QUADS & CALVES",
             tip: "Stay upright on goblet squats; pause 2s at the top of calf raises.",
             exercises: [
               {
-                id: "tt8_squats",
+                id: "lo8_squats",
                 name: "Goblet Squat",
-                badge: "3x12-15 • KB / DB",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 90,
@@ -1774,9 +1818,8 @@
                 ]
               },
               {
-                id: "tt8_calves",
+                id: "lo8_calves",
                 name: "Standing Calf Raise",
-                badge: "3x15-20 • Dumbbell",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 45,
@@ -1789,15 +1832,15 @@
               }
             ]
           },
-          "10:30 AM": {
-            title: "Posterior Chain",
-            short: "POSTERIOR CHAIN",
+          "1030": {
+            timeLabel: "10:30 AM",
+            title: "Hamstrings & Glutes",
+            short: "HAMSTRINGS & GLUTES",
             tip: "Step back under control on lunges; hinge hips straight back on RDLs.",
             exercises: [
               {
-                id: "tt10_lunges",
+                id: "lo10_lunges",
                 name: "Dumbbell Lunge",
-                badge: "3x10 Each Leg • Per Hand",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 90,
@@ -1809,9 +1852,8 @@
                 ]
               },
               {
-                id: "tt10_rdl",
+                id: "lo10_rdl",
                 name: "Dumbbell Romanian Deadlift",
-                badge: "3x10-12 • Per Hand",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 90,
@@ -1824,15 +1866,15 @@
               }
             ]
           },
-          "1:00 PM": {
+          "1300": {
+            timeLabel: "1:00 PM",
             title: "Core & Abs",
             short: "CORE & ABS",
             tip: "45-second rest intervals keep abdominal tension locked in.",
             exercises: [
               {
-                id: "tt1_situps",
+                id: "lo1_situps",
                 name: "Sit-Ups",
-                badge: "3x15-20 • BW",
                 isBodyweight: true,
                 unit: "reps",
                 restSeconds: 45,
@@ -1844,9 +1886,8 @@
                 ]
               },
               {
-                id: "tt1_twists",
+                id: "lo1_twists",
                 name: "Weighted Russian Twist",
-                badge: "3x20 Total • Dumbbell",
                 isBodyweight: false,
                 unit: "reps",
                 restSeconds: 45,
@@ -1858,9 +1899,8 @@
                 ]
               },
               {
-                id: "tt1_planks",
+                id: "lo1_planks",
                 name: "Plank",
-                badge: "3x45-60s • BW Hold",
                 isBodyweight: true,
                 unit: "sec",
                 restSeconds: 45,
@@ -1876,21 +1916,25 @@
         }
       };
 
-      // ==========================================
-      // 3. STATE INITIALIZATION & PERSISTENCE
-      // ==========================================
+      var VALID_SPLITS = ["upper", "lower"];
+      var VALID_SUBTABS = ["800", "1030", "1300", "history"];
+
       function deepClone(obj) {
         return JSON.parse(JSON.stringify(obj));
       }
 
+      // ==========================================
+      // 3. VALIDATED STATE INITIALIZATION
+      // ==========================================
       function initState() {
         var workouts = null;
         var history = [];
         var ui = {
-          split: "monWed",
-          subTab: "8:00 AM",
+          split: "upper",
+          subTab: "800",
           grip: "pullup",
-          pushupStance: "normal"
+          pushupType: "normal",
+          applyAllSets: true
         };
 
         try {
@@ -1907,16 +1951,33 @@
           var uStr = readStorage(KEY_UI);
           if (uStr) {
             var parsed = JSON.parse(uStr);
-            if (parsed && parsed.split && parsed.subTab) {
-              if (!parsed.pushupStance) parsed.pushupStance = "normal";
-              ui = parsed;
+            if (parsed && typeof parsed === "object") {
+              if (VALID_SPLITS.indexOf(parsed.split) !== -1) ui.split = parsed.split;
+              if (VALID_SUBTABS.indexOf(parsed.subTab) !== -1) ui.subTab = parsed.subTab;
+              if (parsed.grip === "pullup" || parsed.grip === "chinup") ui.grip = parsed.grip;
+              if (parsed.pushupType === "diamond" || parsed.pushupType === "normal" || parsed.pushupType === "wide") {
+                ui.pushupType = parsed.pushupType;
+              }
+              if (typeof parsed.applyAllSets === "boolean") ui.applyAllSets = parsed.applyAllSets;
             }
           }
         } catch (e) {}
 
-        if (!workouts || !workouts.monWed || !workouts.tueThu) {
+        if (
+          !workouts ||
+          !workouts.upper ||
+          !workouts.lower ||
+          !workouts.upper["800"] ||
+          !workouts.upper["1030"] ||
+          !workouts.upper["1300"] ||
+          !workouts.lower["800"] ||
+          !workouts.lower["1030"] ||
+          !workouts.lower["1300"]
+        ) {
           workouts = deepClone(DEFAULT_ROUTINES);
         }
+
+        if (!Array.isArray(history)) history = [];
 
         return { workouts: workouts, history: history, ui: ui };
       }
@@ -1925,6 +1986,9 @@
       var weightModalTarget = { exIdx: 0, setIdx: 0, currentWeight: 25 };
       var DUMBBELL_LIST = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 54, 55];
 
+      // ==========================================
+      // 4. FORM GUIDES & YOUTUBE SEARCH LINKS
+      // ==========================================
       var FORM_GUIDES = {
         "Pull-Ups": {
           setup: "Grip bar slightly wider than shoulder-width with palms facing away (overhand), starting from a dead hang with shoulders depressed.",
@@ -1939,7 +2003,7 @@
           query: "proper form how to do chin ups"
         },
         "Dumbbell Row": {
-          setup: "Brace your non-working hand and knee (or hand) firmly on a bench/rack with your back flat and parallel to the floor.",
+          setup: "Brace your non-working hand firmly on a bench or rack with your back flat and torso nearly parallel to the floor.",
           execution: "Pull the dumbbell back toward your hip pocket—not straight up to your chest—and pause 1 second at the top.",
           avoid: "Avoid twisting your torso open or yanking the weight with momentum.",
           query: "proper form one arm dumbbell row"
@@ -2044,7 +2108,7 @@
         document.getElementById("formModalTitle").textContent = "FORM GUIDE // " + ex.name.toUpperCase();
         document.getElementById("formModalSub").textContent = ex.note;
 
-        var cuesHtml =
+        document.getElementById("formCueList").innerHTML =
           '<div class="cue-item">' +
             '<span class="cue-tag">1 // SETUP &amp; STANCE</span>' +
             esc(guide.setup) +
@@ -2057,7 +2121,6 @@
             '<span class="cue-tag">3 // AVOID THIS MISTAKE</span>' +
             esc(guide.avoid) +
           "</div>";
-        document.getElementById("formCueList").innerHTML = cuesHtml;
 
         var encodedQ = encodeURIComponent(guide.query);
         document.getElementById("ytFullLink").href = "https://www.youtube.com/results?search_query=" + encodedQ;
@@ -2083,10 +2146,242 @@
       }
 
       // ==========================================
+      // 5. WEB AUDIO API CHIME & TOAST HELPER
+      // ==========================================
+      var audioCtx = null;
+      function playChime() {
+        try {
+          var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          var now = audioCtx.currentTime;
+          var freqs = [587.33, 880];
+          for (var i = 0; i < freqs.length; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freqs[i], now + i * 0.14);
+            gain.gain.setValueAtTime(0.001, now + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.14 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.38);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.14);
+            osc.stop(now + i * 0.14 + 0.4);
+          }
+        } catch (err) {}
+      }
+
+      var toastTimeout = null;
+      function showToast(msg, buttons) {
+        var bar = document.getElementById("toastBar");
+        var msgEl = document.getElementById("toastMessage");
+        var btnsEl = document.getElementById("toastButtons");
+        if (!bar || !msgEl || !btnsEl) return;
+
+        if (toastTimeout) {
+          clearTimeout(toastTimeout);
+          toastTimeout = null;
+        }
+
+        msgEl.textContent = msg;
+        btnsEl.innerHTML = "";
+
+        if (Array.isArray(buttons) && buttons.length > 0) {
+          for (var i = 0; i < buttons.length; i++) {
+            (function (btnDef) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "toast-action-btn";
+              b.textContent = btnDef.label;
+              b.addEventListener("click", function () {
+                bar.classList.add("hidden");
+                if (typeof btnDef.handler === "function") btnDef.handler();
+              });
+              btnsEl.appendChild(b);
+            })(buttons[i]);
+          }
+        } else {
+          toastTimeout = setTimeout(function () {
+            bar.classList.add("hidden");
+          }, 2800);
+        }
+
+        bar.classList.remove("hidden");
+      }
+
+      // ==========================================
+      // 6. 15-MINUTE TIMER & STICKY REST TIMER
+      // ==========================================
+      function formatSeconds(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var rem = s % 60;
+        return String(m).padStart(2, "0") + ":" + String(rem).padStart(2, "0");
+      }
+
+      var breakClock = {
+        remaining: 900,
+        running: false,
+        intervalId: null
+      };
+
+      function renderBreakClock() {
+        var mod = document.getElementById("breakModule");
+        var txt = document.getElementById("breakClockText");
+        var badge = document.getElementById("breakClockBadge");
+        if (!mod || !txt || !badge) return;
+
+        txt.textContent = formatSeconds(breakClock.remaining);
+        mod.classList.toggle("running", breakClock.running);
+        badge.textContent = breakClock.running ? "PAUSE" : (breakClock.remaining === 0 ? "DONE" : "START");
+      }
+
+      function toggleBreakClock() {
+        if (breakClock.running) {
+          clearInterval(breakClock.intervalId);
+          breakClock.intervalId = null;
+          breakClock.running = false;
+          renderBreakClock();
+          return;
+        }
+        if (breakClock.remaining <= 0) breakClock.remaining = 900;
+        breakClock.running = true;
+        renderBreakClock();
+        breakClock.intervalId = setInterval(function () {
+          if (breakClock.remaining > 0) {
+            breakClock.remaining--;
+            renderBreakClock();
+            if (breakClock.remaining === 0) {
+              clearInterval(breakClock.intervalId);
+              breakClock.intervalId = null;
+              breakClock.running = false;
+              renderBreakClock();
+              playChime();
+              showToast("15:00 TIMER COMPLETE");
+            }
+          }
+        }, 1000);
+      }
+
+      function resetBreakClock() {
+        if (breakClock.intervalId) {
+          clearInterval(breakClock.intervalId);
+          breakClock.intervalId = null;
+        }
+        breakClock.running = false;
+        breakClock.remaining = 900;
+        renderBreakClock();
+      }
+
+      var restTimer = {
+        remaining: 90,
+        running: false,
+        done: false,
+        label: "REST TIMER",
+        intervalId: null
+      };
+
+      function renderRestBar() {
+        var box = document.getElementById("restBox");
+        var digits = document.getElementById("restDigits");
+        var status = document.getElementById("restStatus");
+        var title = document.getElementById("restTitle");
+        var playBtn = document.getElementById("restPlayBtn");
+        if (!box || !digits || !status || !title || !playBtn) return;
+
+        digits.textContent = formatSeconds(restTimer.remaining);
+        title.textContent = restTimer.label;
+
+        box.classList.toggle("running", restTimer.running);
+        box.classList.toggle("done", restTimer.done);
+
+        if (restTimer.done) {
+          status.textContent = "GO";
+          playBtn.textContent = "START";
+          playBtn.classList.remove("paused");
+        } else if (restTimer.running) {
+          status.textContent = "REST";
+          playBtn.textContent = "PAUSE";
+          playBtn.classList.add("paused");
+        } else {
+          status.textContent = "READY";
+          playBtn.textContent = "START";
+          playBtn.classList.remove("paused");
+        }
+      }
+
+      function startRest(seconds, label) {
+        if (restTimer.intervalId) {
+          clearInterval(restTimer.intervalId);
+          restTimer.intervalId = null;
+        }
+        restTimer.remaining = Math.max(5, seconds);
+        restTimer.running = true;
+        restTimer.done = false;
+        if (label) restTimer.label = label.toUpperCase();
+        renderRestBar();
+
+        restTimer.intervalId = setInterval(function () {
+          if (restTimer.remaining > 0) {
+            restTimer.remaining--;
+            renderRestBar();
+            if (restTimer.remaining === 0) {
+              clearInterval(restTimer.intervalId);
+              restTimer.intervalId = null;
+              restTimer.running = false;
+              restTimer.done = true;
+              renderRestBar();
+              playChime();
+              var dock = document.getElementById("restDockInner");
+              if (dock) {
+                dock.classList.add("flash");
+                setTimeout(function () {
+                  dock.classList.remove("flash");
+                }, 700);
+              }
+            }
+          }
+        }, 1000);
+      }
+
+      function toggleRest() {
+        if (restTimer.running) {
+          clearInterval(restTimer.intervalId);
+          restTimer.intervalId = null;
+          restTimer.running = false;
+          renderRestBar();
+        } else {
+          var startSec = restTimer.remaining > 0 ? restTimer.remaining : 60;
+          startRest(startSec, restTimer.label);
+        }
+      }
+
+      function adjustRest(delta) {
+        restTimer.remaining = Math.max(5, restTimer.remaining + delta);
+        restTimer.done = false;
+        renderRestBar();
+      }
+
+      function skipRest() {
+        if (restTimer.intervalId) {
+          clearInterval(restTimer.intervalId);
+          restTimer.intervalId = null;
+        }
+        restTimer.running = false;
+        restTimer.done = false;
+        restTimer.remaining = 90;
+        restTimer.label = "REST TIMER";
+        renderRestBar();
+      }
+
+      // ==========================================
       // 7. GRIP & PUSH-UP STANCE SYNC
       // ==========================================
       function syncGripExercise() {
-        var slot = state.workouts.monWed["8:00 AM"];
+        var slot = state.workouts.upper["800"];
         if (!slot || !slot.exercises || !slot.exercises[0]) return;
         var ex = slot.exercises[0];
         if (!Array.isArray(slot.pullupSets)) slot.pullupSets = [];
@@ -2103,7 +2398,7 @@
       }
 
       function persistActiveGripSets() {
-        var slot = state.workouts.monWed["8:00 AM"];
+        var slot = state.workouts.upper["800"];
         if (!slot || !slot.exercises || !slot.exercises[0]) return;
         if (state.ui.grip === "chinup") {
           slot.chinupSets = slot.exercises[0].sets;
@@ -2122,7 +2417,7 @@
       }
 
       function syncPushupExercise() {
-        var slot = state.workouts.monWed["10:30 AM"];
+        var slot = state.workouts.upper["1030"];
         if (!slot || !slot.exercises || !slot.exercises[0]) return;
         var ex = slot.exercises[0];
         if (!Array.isArray(slot.diamondSets)) {
@@ -2147,7 +2442,7 @@
           ];
         }
 
-        var stance = state.ui.pushupStance || "normal";
+        var stance = state.ui.pushupType || "normal";
         if (stance === "diamond") {
           ex.name = "Push-Ups (Diamond)";
           ex.note = "Hands together forming a diamond under sternum; elbows tucked for triceps & inner chest.";
@@ -2164,9 +2459,9 @@
       }
 
       function persistActivePushupSets() {
-        var slot = state.workouts.monWed["10:30 AM"];
+        var slot = state.workouts.upper["1030"];
         if (!slot || !slot.exercises || !slot.exercises[0]) return;
-        var stance = state.ui.pushupStance || "normal";
+        var stance = state.ui.pushupType || "normal";
         if (stance === "diamond") {
           slot.diamondSets = slot.exercises[0].sets;
         } else if (stance === "wide") {
@@ -2178,7 +2473,7 @@
 
       function switchPushupStance(newStance) {
         persistActivePushupSets();
-        state.ui.pushupStance = newStance;
+        state.ui.pushupType = newStance;
         syncPushupExercise();
         saveWorkouts();
         saveUI();
@@ -2199,7 +2494,7 @@
         var total = 0;
         var done = 0;
 
-        if (splitKey === "monWed" && breakKey === "8:00 AM") {
+        if (splitKey === "upper" && breakKey === "800") {
           persistActiveGripSets();
           var pullSets = slotObj.pullupSets || [];
           var chinSets = slotObj.chinupSets || [];
@@ -2227,9 +2522,9 @@
           return { total: total, done: done };
         }
 
-        if (splitKey === "monWed" && breakKey === "10:30 AM") {
+        if (splitKey === "upper" && breakKey === "1030") {
           persistActivePushupSets();
-          var stance = state.ui.pushupStance || "normal";
+          var stance = state.ui.pushupType || "normal";
           var dSets = slotObj.diamondSets || [];
           var nSets = slotObj.normalSets || [];
           var wSets = slotObj.wideSets || [];
@@ -2287,14 +2582,21 @@
       }
 
       function renderApp() {
+        var subTabsEl = document.getElementById("subTabsContainer");
+        var exListEl = document.getElementById("exerciseList");
+        if (!subTabsEl || !exListEl) return;
+
+        if (VALID_SPLITS.indexOf(state.ui.split) === -1) state.ui.split = "upper";
+        if (VALID_SUBTABS.indexOf(state.ui.subTab) === -1) state.ui.subTab = "800";
+
         syncGripExercise();
         syncPushupExercise();
 
-        document.getElementById("tabMonWed").classList.toggle("active", state.ui.split === "monWed");
-        document.getElementById("tabTueThu").classList.toggle("active", state.ui.split === "tueThu");
+        document.getElementById("tabUpper").classList.toggle("active", state.ui.split === "upper");
+        document.getElementById("tabLower").classList.toggle("active", state.ui.split === "lower");
 
-        // Sub-Tabs: 8:00 AM, 10:30 AM, 1:00 PM, HISTORY
-        var breakKeys = ["8:00 AM", "10:30 AM", "1:00 PM"];
+        // Sub-Tabs: 8:00 AM (800), 10:30 AM (1030), 1:00 PM (1300), HISTORY
+        var breakKeys = ["800", "1030", "1300"];
         var subHtml = "";
         for (var i = 0; i < breakKeys.length; i++) {
           var key = breakKeys[i];
@@ -2304,7 +2606,7 @@
           var active = state.ui.subTab === key;
           subHtml +=
             '<button type="button" class="sub-tab ' + (active ? "active" : "") + '" data-action="select-subtab" data-subtab="' + key + '">' +
-              '<span class="sub-tab-top">' + key + (complete ? ' <span class="status-dot-green"></span>' : "") + "</span>" +
+              '<span class="sub-tab-top">' + esc(slotObj.timeLabel) + (complete ? ' <span class="status-dot-green"></span>' : "") + "</span>" +
               '<span class="sub-tab-bottom">' + esc(slotObj.short) + "</span>" +
             "</button>";
         }
@@ -2316,7 +2618,7 @@
             '<span class="sub-tab-bottom">BACKUP &amp; LOGS</span>' +
           "</button>";
 
-        document.getElementById("subTabsContainer").innerHTML = subHtml;
+        subTabsEl.innerHTML = subHtml;
 
         document.getElementById("workoutView").classList.toggle("hidden", histActive);
         document.getElementById("historyView").classList.toggle("hidden", !histActive);
@@ -2326,17 +2628,17 @@
           return;
         }
 
-        // Active Break Session
+        // Active Workout Session
         var currentSlot = state.workouts[state.ui.split][state.ui.subTab];
-        var splitName = state.ui.split === "monWed" ? "MON/WED" : "TUE/THU";
-        document.getElementById("bannerPill").textContent = splitName + " // " + state.ui.subTab;
+        var splitName = state.ui.split === "upper" ? "MON/WED" : "TUE/THU";
+        document.getElementById("bannerPill").textContent = splitName + " // " + currentSlot.timeLabel;
         document.getElementById("bannerTitle").textContent = currentSlot.title;
         document.getElementById("bannerSub").textContent = currentSlot.tip;
 
         var activeCounts = getSlotSetCounts(state.ui.split, state.ui.subTab);
         document.getElementById("bannerCount").textContent = activeCounts.done + " / " + activeCounts.total + " SETS";
 
-        var showGrip = state.ui.split === "monWed" && state.ui.subTab === "8:00 AM";
+        var showGrip = state.ui.split === "upper" && state.ui.subTab === "800";
         var gripCard = document.getElementById("gripCard");
         gripCard.classList.toggle("hidden", !showGrip);
         if (showGrip) {
@@ -2344,11 +2646,11 @@
           document.getElementById("btnChinup").classList.toggle("active", state.ui.grip === "chinup");
         }
 
-        var showPushup = state.ui.split === "monWed" && state.ui.subTab === "10:30 AM";
+        var showPushup = state.ui.split === "upper" && state.ui.subTab === "1030";
         var pushupCard = document.getElementById("pushupCard");
         pushupCard.classList.toggle("hidden", !showPushup);
         if (showPushup) {
-          var activeStance = state.ui.pushupStance || "normal";
+          var activeStance = state.ui.pushupType || "normal";
           document.getElementById("btnPushDiamond").classList.toggle("active", activeStance === "diamond");
           document.getElementById("btnPushNormal").classList.toggle("active", activeStance === "normal");
           document.getElementById("btnPushWide").classList.toggle("active", activeStance === "wide");
@@ -2359,7 +2661,7 @@
           var ex = currentSlot.exercises[exIdx];
           var wHeader = ex.isBodyweight ? "LOAD" : "WEIGHT";
           var rHeader = ex.unit === "sec" ? "SECONDS" : "REPS";
-          var rPlaceholder = ex.unit === "sec" ? "sec" : "reps";
+          var rPlaceholder = ex.unit === "sec" ? "SEC" : "REPS";
           var rows = "";
 
           for (var setIdx = 0; setIdx < ex.sets.length; setIdx++) {
@@ -2409,7 +2711,7 @@
             "</article>";
         }
 
-        document.getElementById("exerciseList").innerHTML = exHtml;
+        exListEl.innerHTML = exHtml;
       }
 
       function renderHistoryView() {
@@ -2460,10 +2762,18 @@
       // ==========================================
       // 9. DUMBBELL WEIGHT SELECTOR MODAL
       // ==========================================
+      function syncApplyAllToggleUI() {
+        var toggleEl = document.getElementById("applyAllToggle");
+        if (toggleEl) {
+          toggleEl.classList.toggle("on", !!state.ui.applyAllSets);
+        }
+      }
+
       function openWeightModal(exIdx, setIdx) {
         var slot = state.workouts[state.ui.split][state.ui.subTab];
         var st = slot.exercises[exIdx].sets[setIdx];
         weightModalTarget = { exIdx: exIdx, setIdx: setIdx, currentWeight: st.weight };
+        syncApplyAllToggleUI();
 
         var chips = '<button type="button" class="weight-chip ' + (st.weight === 0 ? "selected" : "") + '" data-action="pick-weight" data-weight="0">BW</button>';
         for (var i = 0; i < DUMBBELL_LIST.length; i++) {
@@ -2482,28 +2792,20 @@
         document.getElementById("weightModal").classList.add("hidden");
       }
 
-      function setSingleSetWeight(val) {
-        var slot = state.workouts[state.ui.split][state.ui.subTab];
-        slot.exercises[weightModalTarget.exIdx].sets[weightModalTarget.setIdx].weight = val;
-        saveWorkouts();
-        closeWeightModal();
-        renderApp();
-      }
-
-      function setAllSetsWeight() {
-        var customInp = document.getElementById("customWeightInput");
-        var parsed = parseFloat(customInp.value);
-        var val = !isNaN(parsed) && parsed >= 0 ? parsed : weightModalTarget.currentWeight;
-
+      function applySelectedWeight(val) {
         var slot = state.workouts[state.ui.split][state.ui.subTab];
         var ex = slot.exercises[weightModalTarget.exIdx];
-        for (var i = 0; i < ex.sets.length; i++) {
-          ex.sets[i].weight = val;
+        if (state.ui.applyAllSets) {
+          for (var i = 0; i < ex.sets.length; i++) {
+            ex.sets[i].weight = val;
+          }
+          showToast("ALL " + ex.name.toUpperCase() + " SETS SET TO " + (val > 0 ? val + " LBS" : "BW"));
+        } else {
+          ex.sets[weightModalTarget.setIdx].weight = val;
         }
         saveWorkouts();
         closeWeightModal();
         renderApp();
-        showToast("UPDATED ALL " + ex.name.toUpperCase() + " SETS TO " + (val > 0 ? val + " LBS" : "BW"));
       }
 
       // ==========================================
@@ -2514,7 +2816,7 @@
         syncPushupExercise();
         return JSON.stringify({
           app: "ARMASBUILT // Workout Tracker",
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
           workouts: state.workouts,
           history: state.history,
@@ -2594,18 +2896,39 @@
           return;
         }
 
-        if (!data || typeof data !== "object" || !data.workouts || !data.workouts.monWed || !data.workouts.tueThu) {
+        if (!data || typeof data !== "object" || !data.workouts) {
           showToast("BACKUP FILE DOES NOT MATCH THIS TRACKER");
           return;
         }
 
-        state.workouts = data.workouts;
+        // Support both v2 (upper/lower) and v1 (monWed/tueThu) backups seamlessly
+        if (data.workouts.upper && data.workouts.lower) {
+          state.workouts = data.workouts;
+        } else if (data.workouts.monWed && data.workouts.tueThu) {
+          state.workouts = {
+            upper: {
+              "800": data.workouts.monWed["8:00 AM"] || deepClone(DEFAULT_ROUTINES.upper["800"]),
+              "1030": data.workouts.monWed["10:30 AM"] || deepClone(DEFAULT_ROUTINES.upper["1030"]),
+              "1300": data.workouts.monWed["1:00 PM"] || deepClone(DEFAULT_ROUTINES.upper["1300"])
+            },
+            lower: {
+              "800": data.workouts.tueThu["8:00 AM"] || deepClone(DEFAULT_ROUTINES.lower["800"]),
+              "1030": data.workouts.tueThu["10:30 AM"] || deepClone(DEFAULT_ROUTINES.lower["1030"]),
+              "1300": data.workouts.tueThu["1:00 PM"] || deepClone(DEFAULT_ROUTINES.lower["1300"])
+            }
+          };
+        } else {
+          showToast("BACKUP FILE DOES NOT MATCH THIS TRACKER");
+          return;
+        }
+
         state.history = Array.isArray(data.history) ? data.history : [];
         if (data.ui && typeof data.ui === "object") {
-          if (data.ui.split === "monWed" || data.ui.split === "tueThu") state.ui.split = data.ui.split;
+          if (data.ui.split === "upper" || data.ui.split === "lower") state.ui.split = data.ui.split;
           if (data.ui.grip === "pullup" || data.ui.grip === "chinup") state.ui.grip = data.ui.grip;
-          if (data.ui.pushupStance === "diamond" || data.ui.pushupStance === "normal" || data.ui.pushupStance === "wide") {
-            state.ui.pushupStance = data.ui.pushupStance;
+          var pType = data.ui.pushupType || data.ui.pushupStance;
+          if (pType === "diamond" || pType === "normal" || pType === "wide") {
+            state.ui.pushupType = pType;
           }
         }
 
@@ -2654,14 +2977,20 @@
         } else if (action === "reset-break-clock") {
           resetBreakClock();
         } else if (action === "select-split") {
-          state.ui.split = el.getAttribute("data-split");
-          if (state.ui.subTab === "history") state.ui.subTab = "8:00 AM";
-          saveUI();
-          renderApp();
+          var nextSplit = el.getAttribute("data-split");
+          if (VALID_SPLITS.indexOf(nextSplit) !== -1) {
+            state.ui.split = nextSplit;
+            if (state.ui.subTab === "history") state.ui.subTab = "800";
+            saveUI();
+            renderApp();
+          }
         } else if (action === "select-subtab") {
-          state.ui.subTab = el.getAttribute("data-subtab");
-          saveUI();
-          renderApp();
+          var nextSub = el.getAttribute("data-subtab");
+          if (VALID_SUBTABS.indexOf(nextSub) !== -1) {
+            state.ui.subTab = nextSub;
+            saveUI();
+            renderApp();
+          }
         } else if (action === "set-grip") {
           switchGrip(el.getAttribute("data-grip"));
         } else if (action === "set-pushup-stance") {
@@ -2698,10 +3027,14 @@
           openWeightModal(exIdx3, setIdx3);
         } else if (action === "close-modal") {
           closeWeightModal();
+        } else if (action === "toggle-apply-all") {
+          state.ui.applyAllSets = !state.ui.applyAllSets;
+          saveUI();
+          syncApplyAllToggleUI();
         } else if (action === "pick-weight") {
           var w = parseFloat(el.getAttribute("data-weight"));
           weightModalTarget.currentWeight = w;
-          setSingleSetWeight(w);
+          applySelectedWeight(w);
         } else if (action === "apply-custom-weight") {
           var inp = document.getElementById("customWeightInput");
           var num = parseFloat(inp.value);
@@ -2710,9 +3043,7 @@
             return;
           }
           weightModalTarget.currentWeight = num;
-          setSingleSetWeight(num);
-        } else if (action === "apply-weight-all") {
-          setAllSetsWeight();
+          applySelectedWeight(num);
         } else if (action === "open-form") {
           var exIdxForm = parseInt(el.getAttribute("data-ex"), 10);
           openFormModal(exIdxForm);
@@ -2765,7 +3096,7 @@
             return list;
           }
 
-          if (state.ui.split === "monWed" && state.ui.subTab === "8:00 AM") {
+          if (state.ui.split === "upper" && state.ui.subTab === "800") {
             persistActiveGripSets();
             var donePullups = collectCompletedSets(curSlot.pullupSets || []);
             if (donePullups.length > 0) {
@@ -2782,7 +3113,7 @@
                 completedEx.push({ name: itemEx.name, unit: itemEx.unit, sets: doneList });
               }
             }
-          } else if (state.ui.split === "monWed" && state.ui.subTab === "10:30 AM") {
+          } else if (state.ui.split === "upper" && state.ui.subTab === "1030") {
             persistActivePushupSets();
             var doneDiamond = collectCompletedSets(curSlot.diamondSets || []);
             if (doneDiamond.length > 0) {
@@ -2829,8 +3160,8 @@
           state.history.unshift({
             id: Date.now(),
             date: stamp,
-            splitLabel: state.ui.split === "monWed" ? "MON/WED" : "TUE/THU",
-            breakLabel: state.ui.subTab,
+            splitLabel: state.ui.split === "upper" ? "MON/WED" : "TUE/THU",
+            breakLabel: curSlot.timeLabel,
             title: curSlot.title,
             exercises: completedEx
           });
@@ -2842,7 +3173,7 @@
               curSlot.exercises[c].sets[d].reps = "";
             }
           }
-          if (state.ui.split === "monWed" && state.ui.subTab === "8:00 AM") {
+          if (state.ui.split === "upper" && state.ui.subTab === "800") {
             var pSets = curSlot.pullupSets || [];
             for (var g1 = 0; g1 < pSets.length; g1++) {
               pSets[g1].done = false;
@@ -2855,7 +3186,7 @@
             }
             syncGripExercise();
           }
-          if (state.ui.split === "monWed" && state.ui.subTab === "10:30 AM") {
+          if (state.ui.split === "upper" && state.ui.subTab === "1030") {
             var dSetsReset = curSlot.diamondSets || [];
             for (var p1 = 0; p1 < dSetsReset.length; p1++) {
               dSetsReset[p1].done = false;
@@ -2889,7 +3220,7 @@
                     curSlot.exercises[c].sets[d].reps = "";
                   }
                 }
-                if (state.ui.split === "monWed" && state.ui.subTab === "8:00 AM") {
+                if (state.ui.split === "upper" && state.ui.subTab === "800") {
                   var pSets = curSlot.pullupSets || [];
                   for (var g1 = 0; g1 < pSets.length; g1++) {
                     pSets[g1].done = false;
@@ -2902,7 +3233,7 @@
                   }
                   syncGripExercise();
                 }
-                if (state.ui.split === "monWed" && state.ui.subTab === "10:30 AM") {
+                if (state.ui.split === "upper" && state.ui.subTab === "1030") {
                   var dSetsReset = curSlot.diamondSets || [];
                   for (var p1 = 0; p1 < dSetsReset.length; p1++) {
                     dSetsReset[p1].done = false;
@@ -3016,11 +3347,23 @@
       });
 
       // ==========================================
-      // 12. INITIAL BOOT
+      // 12. GUARANTEED IMMEDIATE BOOT SEQUENCE
       // ==========================================
-      renderBreakClock();
-      renderRestBar();
-      renderApp();
+      function bootApp() {
+        renderBreakClock();
+        renderRestBar();
+        renderApp();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", bootApp);
+      } else {
+        bootApp();
+      }
+
+      // Immediate execution fallback + iOS bfcache restore hook
+      bootApp();
+      window.addEventListener("pageshow", bootApp);
     })();
   </script>
 </body>
