@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>15-Min Break Workout Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #162033;
+      --surface-alt: #0f172a;
+      --border: #2b3a55;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-active: #2563eb;
+      --green: #10b981;
+      --green-dark: #064e3b;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+      font-family: inherit;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* App Container */
+    .app-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      padding-bottom: 130px;
+    }
+
+    /* Sticky Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.97);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .title-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .app-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 15m Master Break Pill */
+    .break-pill {
+      display: flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px 5px;
+      gap: 3px;
+    }
+
+    .break-pill-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 6px;
+      min-height: 38px;
+      text-align: left;
+    }
+
+    .break-pill-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .break-pill-time {
+      display: block;
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--amber);
+    }
+
+    .break-pill-state {
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      padding: 4px 7px;
+      border-radius: 7px;
+    }
+
+    .break-pill-reset {
+      width: 34px;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* Top Split Tabs */
+    .split-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-top: 10px;
+    }
+
+    .split-tab {
+      min-height: 44px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .split-tab.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    /* Break Sub-Tabs (8:00 AM, 10:30 AM, 1:00 PM, History) */
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .sub-tab {
+      min-height: 46px;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .sub-tab.active {
+      background: var(--surface);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .sub-tab-top {
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sub-tab-bottom {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sub-tab.active .sub-tab-bottom {
+      color: #93c5fd;
+    }
+
+    .green-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .count-badge {
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    /* Main Content Area */
+    .content-area {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Session Banner */
+    .session-banner {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), var(--surface));
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 16px;
+      padding: 13px 14px;
+    }
+
+    .banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .banner-pill {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: rgba(59, 130, 246, 0.25);
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .banner-count {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+    }
+
+    .banner-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .banner-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    /* Grip Toggle Bar */
+    .grip-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grip-title {
+      font-size: 12px;
+      font-weight: 800;
+      display: block;
+    }
+
+    .grip-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .grip-buttons {
+      display: flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .grip-btn {
+      min-height: 44px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .grip-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    /* Exercise Cards */
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .ex-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .ex-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .ex-name {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .ex-badge {
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .ex-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .ex-timer-btn {
+      min-height: 44px;
+      min-width: 60px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .set-grid-head {
+      display: grid;
+      grid-template-columns: 36px 1fr 122px 48px;
+      gap: 6px;
+      padding: 0 2px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .set-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 122px 48px;
+      gap: 6px;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+    }
+
+    .set-row.done {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(16, 185, 129, 0.09);
+    }
+
+    .set-num {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .set-row.done .set-num {
+      color: var(--green);
+    }
+
+    .weight-trigger {
+      min-height: 44px;
+      width: 100%;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      padding: 0 6px;
+    }
+
+    .weight-trigger.bw {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .rep-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .step-btn {
+      width: 36px;
+      height: 44px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-weight: 800;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rep-input {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      -moz-appearance: textfield;
+    }
+
+    .rep-input::-webkit-inner-spin-button,
+    .rep-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .rep-input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .check-btn {
+      width: 46px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #042419;
+    }
+
+    .ex-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+
+    .mini-btn.muted {
+      color: var(--muted);
+    }
+
+    /* Bottom Action Buttons */
+    .finish-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .finish-btn {
+      flex: 1;
+      min-height: 50px;
+      border-radius: 14px;
+      background: var(--green);
+      color: #042419;
+      font-size: 14px;
+      font-weight: 900;
+      padding: 0 14px;
+    }
+
+    .reset-checks-btn {
+      min-height: 50px;
+      padding: 0 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* History & Backup View */
+    .backup-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .action-btn {
+      min-height: 46px;
+      padding: 0 10px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .action-btn.primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .action-btn.secondary {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    .paste-area-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .backup-textarea {
+      width: 100%;
+      min-height: 86px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      padding: 8px;
+      resize: vertical;
+    }
+
+    .backup-textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .status-banner {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .history-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .danger-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-item-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .history-item-date {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .delete-log-btn {
+      min-height: 36px;
+      min-width: 36px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .history-ex-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      font-size: 12px;
+    }
+
+    .history-ex-name {
+      font-weight: 700;
+    }
+
+    .history-ex-detail {
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .empty-card {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* Sticky Bottom Rest Timer Bar */
+    .rest-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.98);
+      border-top: 1px solid var(--border);
+    }
+
+    .rest-dock-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background 0.25s;
+    }
+
+    .rest-dock-inner.flash {
+      background: rgba(16, 185, 129, 0.32);
+    }
+
+    .rest-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rest-box {
+      min-width: 72px;
+      height: 50px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rest-box.running {
+      border-color: var(--blue);
+      background: rgba(37, 99, 235, 0.28);
+    }
+
+    .rest-box.done {
+      border-color: var(--green);
+      background: rgba(6, 78, 59, 0.5);
+    }
+
+    .rest-digits {
+      font-size: 17px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .rest-status {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .rest-meta {
+      min-width: 0;
+    }
+
+    .rest-title {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rest-presets {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .preset-chip {
+      min-height: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .rest-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .rest-adj {
+      min-height: 44px;
+      padding: 0 8px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      color: #93c5fd;
+    }
+
+    .rest-play {
+      min-height: 44px;
+      min-width: 64px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .rest-play.paused {
+      background: var(--amber);
+      color: #1e1b07;
+    }
+
+    .rest-skip {
+      min-height: 44px;
+      padding: 0 9px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Weight Selector Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.84);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 460px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .modal-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .weight-chip {
+      min-height: 46px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .weight-chip.selected {
+      background: var(--blue);
+      border-color: #93c5fd;
+      color: #ffffff;
+    }
+
+    .custom-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .custom-input {
+      flex: 1;
+      min-height: 46px;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 0 12px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .custom-input:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+
+    .custom-apply-btn {
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 11px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .apply-all-btn {
+      min-height: 46px;
+      width: 100%;
+      border-radius: 11px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    /* Toast Banner */
+    .toast-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      background: #090e1a;
+      border: 1px solid var(--blue);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast-action-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-wrap">
+    <!-- Sticky Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div>
+          <div class="app-title">
+            <span class="title-dot"></span>
+            <span>15-Min Break Workout Tracker</span>
+          </div>
+          <div class="app-subtitle">Mon–Thu Work Break Split</div>
+        </div>
+
+        <!-- 15m Master Break Countdown Pill -->
+        <div class="break-pill">
+          <button type="button" class="break-pill-main" data-action="toggle-break-clock">
+            <div>
+              <span class="break-pill-label">15m Break</span>
+              <span class="break-pill-time" id="breakClockText">15:00</span>
+            </div>
+            <span class="break-pill-state" id="breakClockBadge">START</span>
+          </button>
+          <button type="button" class="break-pill-reset" data-action="reset-break-clock" title="Reset 15m Break">&#8634;</button>
+        </div>
+      </div>
+
+      <!-- Top Split Tabs -->
+      <div class="split-tabs">
+        <button type="button" class="split-tab active" id="tabMonWed" data-action="select-split" data-split="monWed">MON / WED (Upper)</button>
+        <button type="button" class="split-tab" id="tabTueThu" data-action="select-split" data-split="tueThu">TUE / THU (Legs &amp; Core)</button>
+      </div>
+
+      <!-- Break Sub-Tabs + History Tab -->
+      <div class="sub-tabs" id="subTabsContainer"></div>
+    </header>
+
+    <!-- Workout View -->
+    <main class="content-area" id="workoutView">
+      <div class="session-banner">
+        <div class="banner-top">
+          <span class="banner-pill" id="bannerPill">MON/WED • 8:00 AM</span>
+          <span class="banner-count" id="bannerCount">0 / 8 sets</span>
+        </div>
+        <div class="banner-title" id="bannerTitle">Back &amp; Pull Strength</div>
+        <div class="banner-sub" id="bannerSub">Mon: Pull-Ups • Wed: Chin-Ups. Control 2–3s negatives.</div>
+      </div>
+
+      <!-- Mon: Pull-Ups vs Wed: Chin-Ups Grip Toggle -->
+      <div class="grip-card hidden" id="gripCard">
+        <div>
+          <span class="grip-title">Today's Bar Grip</span>
+          <span class="grip-desc">Separate weights &amp; reps saved per grip</span>
+        </div>
+        <div class="grip-buttons">
+          <button type="button" class="grip-btn active" id="btnPullup" data-action="set-grip" data-grip="pullup">Mon: Pull-Ups</button>
+          <button type="button" class="grip-btn" id="btnChinup" data-action="set-grip" data-grip="chinup">Wed: Chin-Ups</button>
+        </div>
+      </div>
+
+      <!-- Exercises List -->
+      <div id="exerciseList" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+      <!-- Finish & Save Session -->
+      <div class="finish-row">
+        <button type="button" class="finish-btn" data-action="finish-break">&#10003; Finish &amp; Save Break</button>
+        <button type="button" class="reset-checks-btn" data-action="clear-checks">Clear Checks</button>
+      </div>
+    </main>
+
+    <!-- History & Backup View -->
+    <section class="content-area hidden" id="historyView">
+      <div class="backup-panel">
+        <div>
+          <div class="panel-title">Backup &amp; Restore</div>
+          <div class="panel-sub">Save a local JSON backup or copy/paste your backup code across devices.</div>
+        </div>
+
+        <div id="backupStatusBanner" class="status-banner hidden"></div>
+
+        <div class="backup-grid">
+          <button type="button" class="action-btn primary" data-action="export-json">&#11015; Export Backup (.json)</button>
+          <button type="button" class="action-btn secondary" data-action="trigger-import">&#11014; Import Backup (.json)</button>
+          <button type="button" class="action-btn secondary" data-action="copy-code">&#128203; Copy Backup Code</button>
+          <button type="button" class="action-btn secondary" data-action="toggle-paste">&#9998; Paste Backup Code</button>
+        </div>
+
+        <div id="pasteCodeBox" class="paste-area-box hidden">
+          <textarea id="pasteCodeInput" class="backup-textarea" placeholder="Paste your backup JSON code here..."></textarea>
+          <button type="button" class="action-btn primary" data-action="restore-code">Restore Code</button>
+        </div>
+
+        <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+      </div>
+
+      <div class="history-top-bar">
+        <div>
+          <div class="panel-title">Saved Workout Sessions</div>
+          <div class="panel-sub">Stored locally in your browser</div>
+        </div>
+        <button type="button" class="danger-btn" data-action="clear-all-history">Clear All</button>
+      </div>
+
+      <div id="historyList" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+  </div>
+
+  <!-- Sticky Bottom Rest Timer Bar -->
+  <div class="rest-dock">
+    <div class="rest-dock-inner" id="restDockInner">
+      <div class="rest-left">
+        <div class="rest-box" id="restBox">
+          <span class="rest-digits" id="restDigits">01:30</span>
+          <span class="rest-status" id="restStatus">READY</span>
+        </div>
+        <div class="rest-meta">
+          <div class="rest-title" id="restTitle">Rest Timer</div>
+          <div class="rest-presets">
+            <button type="button" class="preset-chip" data-action="preset-rest" data-sec="45">45s</button>
+            <button type="button" class="preset-chip" data-action="preset-rest" data-sec="60">60s</button>
+            <button type="button" class="preset-chip" data-action="preset-rest" data-sec="90">90s</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rest-btns">
+        <button type="button" class="rest-adj" data-action="adj-rest" data-delta="-15">-15s</button>
+        <button type="button" class="rest-adj" data-action="adj-rest" data-delta="15">+15s</button>
+        <button type="button" class="rest-play" id="restPlayBtn" data-action="toggle-rest">START</button>
+        <button type="button" class="rest-skip" data-action="skip-rest">SKIP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weight Modal -->
+  <div class="modal-overlay hidden" id="weightModal" data-action="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Select Dumbbell Weight</div>
+          <div class="modal-sub">Tap a dumbbell (5–55 lbs) or enter custom weight</div>
+        </div>
+        <button type="button" class="modal-close" data-action="close-modal">&#10005;</button>
+      </div>
+
+      <div class="weight-grid" id="weightGrid"></div>
+
+      <div class="custom-row">
+        <input type="number" inputmode="decimal" min="0" max="300" id="customWeightInput" class="custom-input" placeholder="Custom lbs..." />
+        <button type="button" class="custom-apply-btn" data-action="apply-custom-weight">Apply</button>
+      </div>
+
+      <button type="button" class="apply-all-btn" data-action="apply-weight-all">Apply Weight to All Sets of This Exercise</button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-bar hidden" id="toastBar">
+    <span id="toastMessage">Saved!</span>
+    <div id="toastButtons" style="display:flex;gap:6px;"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ==========================================
+      // 1. DEFENSIVE STORAGE WRAPPER (SANDBOX SAFE)
+      // ==========================================
+      var memFallback = {};
+
+      function readStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memFallback, key) ? memFallback[key] : null;
+        }
+      }
+
+      function writeStorage(key, val) {
+        memFallback[key] = val;
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (err) {
+          // Sandboxed webview blocked localStorage; memFallback keeps session alive
+        }
+      }
+
+      var KEY_WORKOUTS = "bw_tracker_workouts_v3";
+      var KEY_HISTORY = "bw_tracker_history_v3";
+      var KEY_UI = "bw_tracker_ui_v3";
+
+      // ==========================================
+      // 2. DEFAULT WORKOUT ROUTINES
+      // ==========================================
+      var DEFAULT_ROUTINES = {
+        monWed: {
+          "8:00 AM": {
+            title: "Back & Pull Strength",
+            short: "Back",
+            tip: "Mon: Overhand Pull-Ups • Wed: Underhand Chin-Ups. Control 2–3s negatives.",
+            pullupSets: [
+              { weight: 0, reps: 5, done: false },
+              { weight: 0, reps: 5, done: false },
+              { weight: 0, reps: 4, done: false },
+              { weight: 0, reps: 4, done: false }
+            ],
+            chinupSets: [
+              { weight: 0, reps: 6, done: false },
+              { weight: 0, reps: 5, done: false },
+              { weight: 0, reps: 5, done: false },
+              { weight: 0, reps: 4, done: false }
+            ],
+            exercises: [
+              {
+                id: "mw8_bar",
+                name: "Pull-Ups",
+                badge: "Bodyweight",
+                isBodyweight: true,
+                unit: "reps",
+                restSeconds: 90,
+                note: "1–3 strict reps, then band-assisted or slow 3-sec negatives.",
+                sets: [
+                  { weight: 0, reps: 5, done: false },
+                  { weight: 0, reps: 5, done: false },
+                  { weight: 0, reps: 4, done: false },
+                  { weight: 0, reps: 4, done: false }
+                ]
+              },
+              {
+                id: "mw8_rows",
+                name: "Dumbbell Rows",
+                badge: "Each Arm",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 60,
+                note: "Brace free hand on bench/rack. Pull dumbbell to hip, pause 1s at top.",
+                sets: [
+                  { weight: 40, reps: 10, done: false },
+                  { weight: 40, reps: 10, done: false },
+                  { weight: 40, reps: 10, done: false },
+                  { weight: 40, reps: 10, done: false }
+                ]
+              }
+            ]
+          },
+          "10:30 AM": {
+            title: "Chest & Push Power",
+            short: "Chest",
+            tip: "Elbows at 45° angle. Full chest stretch at bottom of every rep.",
+            exercises: [
+              {
+                id: "mw10_pushups",
+                name: "Push-Ups",
+                badge: "Bodyweight",
+                isBodyweight: true,
+                unit: "reps",
+                restSeconds: 60,
+                note: "Chest all the way down, full lockout at top.",
+                sets: [
+                  { weight: 0, reps: 15, done: false },
+                  { weight: 0, reps: 14, done: false },
+                  { weight: 0, reps: 12, done: false },
+                  { weight: 0, reps: 12, done: false }
+                ]
+              },
+              {
+                id: "mw10_bench",
+                name: "Dumbbell Bench Press",
+                badge: "Per Hand",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 90,
+                note: "Controlled 2-second lowering phase, press smoothly.",
+                sets: [
+                  { weight: 35, reps: 10, done: false },
+                  { weight: 35, reps: 10, done: false },
+                  { weight: 35, reps: 10, done: false },
+                  { weight: 35, reps: 8, done: false }
+                ]
+              }
+            ]
+          },
+          "1:00 PM": {
+            title: "Shoulders & Arms",
+            short: "Arms",
+            tip: "3 sets each (9 sets total) to finish comfortably inside 12 minutes.",
+            exercises: [
+              {
+                id: "mw1_press",
+                name: "Dumbbell Shoulder Press",
+                badge: "Per Hand",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 60,
+                note: "Brace core tight and press overhead without arching lower back.",
+                sets: [
+                  { weight: 25, reps: 10, done: false },
+                  { weight: 25, reps: 10, done: false },
+                  { weight: 25, reps: 10, done: false }
+                ]
+              },
+              {
+                id: "mw1_curls",
+                name: "Bicep Curls",
+                badge: "Per Hand",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 60,
+                note: "Keep elbows pinned to ribs—no body swing.",
+                sets: [
+                  { weight: 25, reps: 12, done: false },
+                  { weight: 25, reps: 10, done: false },
+                  { weight: 25, reps: 10, done: false }
+                ]
+              },
+              {
+                id: "mw1_laterals",
+                name: "Lateral Raises",
+                badge: "Per Hand",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 60,
+                note: "Lead with elbows up to shoulder height. Slow 2s descent.",
+                sets: [
+                  { weight: 15, reps: 15, done: false },
+                  { weight: 15, reps: 12, done: false },
+                  { weight: 15, reps: 12, done: false }
+                ]
+              }
+            ]
+          }
+        },
+        tueThu: {
+          "8:00 AM": {
+            title: "Quads & Calves",
+            short: "Quads",
+            tip: "Keep chest proud on goblet squats; pause 2s at the top of calf raises.",
+            exercises: [
+              {
+                id: "tt8_squats",
+                name: "Goblet Squats",
+                badge: "1 Dumbbell",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 90,
+                note: "Hold dumbbell tight to chest, elbows inside knees at bottom.",
+                sets: [
+                  { weight: 45, reps: 15, done: false },
+                  { weight: 45, reps: 15, done: false },
+                  { weight: 45, reps: 12, done: false },
+                  { weight: 45, reps: 12, done: false }
+                ]
+              },
+              {
+                id: "tt8_calves",
+                name: "Standing Calf Raises",
+                badge: "Per Hand",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 60,
+                note: "Full stretch at bottom, hard 2-second squeeze at top.",
+                sets: [
+                  { weight: 45, reps: 15, done: false },
+                  { weight: 45, reps: 15, done: false },
+                  { weight: 45, reps: 15, done: false },
+                  { weight: 45, reps: 15, done: false }
+                ]
+              }
+            ]
+          },
+          "10:30 AM": {
+            title: "Glutes & Hamstrings",
+            short: "Hams",
+            tip: "Push hips straight back on RDLs until you feel a deep hamstring stretch.",
+            exercises: [
+              {
+                id: "tt10_lunges",
+                name: "Dumbbell Lunges",
+                badge: "Per Hand",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 60,
+                note: "8–10 reps per leg. Keep torso upright.",
+                sets: [
+                  { weight: 30, reps: 10, done: false },
+                  { weight: 30, reps: 10, done: false },
+                  { weight: 30, reps: 8, done: false },
+                  { weight: 30, reps: 8, done: false }
+                ]
+              },
+              {
+                id: "tt10_rdl",
+                name: "Romanian Deadlifts",
+                badge: "Per Hand",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 90,
+                note: "Keep back flat and dumbbells close to shins.",
+                sets: [
+                  { weight: 45, reps: 12, done: false },
+                  { weight: 45, reps: 12, done: false },
+                  { weight: 45, reps: 12, done: false },
+                  { weight: 45, reps: 10, done: false }
+                ]
+              }
+            ]
+          },
+          "1:00 PM": {
+            title: "Core & Midsection",
+            short: "Core",
+            tip: "Short 45s rests keep core tension high across all three moves.",
+            exercises: [
+              {
+                id: "tt1_situps",
+                name: "Sit-Ups",
+                badge: "Bodyweight",
+                isBodyweight: true,
+                unit: "reps",
+                restSeconds: 45,
+                note: "Exhale hard at the top; lower under control.",
+                sets: [
+                  { weight: 0, reps: 20, done: false },
+                  { weight: 0, reps: 18, done: false },
+                  { weight: 0, reps: 15, done: false },
+                  { weight: 0, reps: 15, done: false }
+                ]
+              },
+              {
+                id: "tt1_twists",
+                name: "Russian Twists",
+                badge: "1 Dumbbell",
+                isBodyweight: false,
+                unit: "reps",
+                restSeconds: 45,
+                note: "Rotate shoulders side-to-side (20 total touches).",
+                sets: [
+                  { weight: 15, reps: 20, done: false },
+                  { weight: 15, reps: 20, done: false },
+                  { weight: 15, reps: 20, done: false },
+                  { weight: 15, reps: 20, done: false }
+                ]
+              },
+              {
+                id: "tt1_planks",
+                name: "Planks",
+                badge: "Hold (sec)",
+                isBodyweight: true,
+                unit: "sec",
+                restSeconds: 60,
+                note: "Squeeze glutes and brace abs tight.",
+                sets: [
+                  { weight: 0, reps: 45, done: false },
+                  { weight: 0, reps: 45, done: false },
+                  { weight: 0, reps: 60, done: false },
+                  { weight: 0, reps: 60, done: false }
+                ]
+              }
+            ]
+          }
+        }
+      };
+
+      // ==========================================
+      // 3. STATE MANAGEMENT
+      // ==========================================
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function initState() {
+        var workouts = null;
+        var history = [];
+        var ui = {
+          split: "monWed",
+          subTab: "8:00 AM", // "8:00 AM" | "10:30 AM" | "1:00 PM" | "history"
+          grip: "pullup"
+        };
+
+        try {
+          var wStr = readStorage(KEY_WORKOUTS);
+          if (wStr) workouts = JSON.parse(wStr);
+        } catch (e) {}
+
+        try {
+          var hStr = readStorage(KEY_HISTORY);
+          if (hStr) history = JSON.parse(hStr);
+        } catch (e) {}
+
+        try {
+          var uStr = readStorage(KEY_UI);
+          if (uStr) {
+            var parsed = JSON.parse(uStr);
+            if (parsed && parsed.split && parsed.subTab) {
+              ui = parsed;
+            }
+          }
+        } catch (e) {}
+
+        if (!workouts || !workouts.monWed || !workouts.tueThu) {
+          workouts = deepClone(DEFAULT_ROUTINES);
+        }
+
+        return { workouts: workouts, history: history, ui: ui };
+      }
+
+      var state = initState();
+      var weightModalTarget = { exIdx: 0, setIdx: 0, currentWeight: 25 };
+      var DUMBBELL_LIST = [5, 10, 15, 20, 25, 30, 35, 40, 44, 45, 50, 54, 55];
+
+      function saveWorkouts() {
+        writeStorage(KEY_WORKOUTS, JSON.stringify(state.workouts));
+      }
+
+      function saveHistory() {
+        writeStorage(KEY_HISTORY, JSON.stringify(state.history));
+      }
+
+      function saveUI() {
+        writeStorage(KEY_UI, JSON.stringify(state.ui));
+      }
+
+      // ==========================================
+      // 4. WEB AUDIO CHIME (ZERO EXTERNAL FILES)
+      // ==========================================
+      var audioCtx = null;
+
+      function triggerChime(type) {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          var now = audioCtx.currentTime;
+          var notes = type === "break" ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 880];
+          for (var i = 0; i < notes.length; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(notes[i], now + i * 0.16);
+            gain.gain.setValueAtTime(0.001, now + i * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.32, now + i * 0.16 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.34);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + i * 0.16);
+            osc.stop(now + i * 0.16 + 0.36);
+          }
+        } catch (e) {}
+      }
+
+      // ==========================================
+      // 5. TIMERS (15M BREAK CLOCK + REST TIMER)
+      // ==========================================
+      function fmtClock(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      var breakSec = 15 * 60;
+      var breakActive = false;
+      var breakInterval = null;
+
+      function renderBreakClock() {
+        var txt = document.getElementById("breakClockText");
+        var bdg = document.getElementById("breakClockBadge");
+        if (txt) txt.textContent = fmtClock(breakSec);
+        if (bdg) {
+          if (breakActive) bdg.textContent = "PAUSE";
+          else if (breakSec === 0) bdg.textContent = "DONE";
+          else if (breakSec < 15 * 60) bdg.textContent = "RESUME";
+          else bdg.textContent = "START";
+        }
+      }
+
+      function toggleBreakClock() {
+        if (breakActive) {
+          breakActive = false;
+          clearInterval(breakInterval);
+          renderBreakClock();
+          return;
+        }
+        if (breakSec <= 0) breakSec = 15 * 60;
+        breakActive = true;
+        renderBreakClock();
+        breakInterval = setInterval(function () {
+          if (breakSec > 1) {
+            breakSec--;
+            renderBreakClock();
+            if (breakSec === 120) {
+              showToast("2 minutes left in your 15-min break!");
+            }
+          } else {
+            breakSec = 0;
+            breakActive = false;
+            clearInterval(breakInterval);
+            renderBreakClock();
+            triggerChime("break");
+            showToast("15-minute break is up!");
+          }
+        }, 1000);
+      }
+
+      function resetBreakClock() {
+        breakActive = false;
+        clearInterval(breakInterval);
+        breakSec = 15 * 60;
+        renderBreakClock();
+      }
+
+      // Rest Timer
+      var restSec = 90;
+      var restActive = false;
+      var restInterval = null;
+      var restCaption = "Rest Timer";
+
+      function renderRestBar() {
+        var digits = document.getElementById("restDigits");
+        var status = document.getElementById("restStatus");
+        var playBtn = document.getElementById("restPlayBtn");
+        var box = document.getElementById("restBox");
+        var title = document.getElementById("restTitle");
+
+        if (digits) digits.textContent = fmtClock(restSec);
+        if (title) title.textContent = restCaption;
+
+        if (restActive) {
+          if (status) status.textContent = "RESTING";
+          if (playBtn) {
+            playBtn.textContent = "PAUSE";
+            playBtn.classList.add("paused");
+          }
+          if (box) {
+            box.classList.add("running");
+            box.classList.remove("done");
+          }
+        } else {
+          if (status) status.textContent = restSec === 0 ? "GO!" : "READY";
+          if (playBtn) {
+            playBtn.textContent = "START";
+            playBtn.classList.remove("paused");
+          }
+          if (box) {
+            box.classList.remove("running");
+            if (restSec === 0) box.classList.add("done");
+            else box.classList.remove("done");
+          }
+        }
+      }
+
+      function startRest(seconds, caption) {
+        clearInterval(restInterval);
+        restSec = Math.max(1, seconds);
+        restActive = true;
+        if (caption) restCaption = caption;
+
+        var dock = document.getElementById("restDockInner");
+        if (dock) dock.classList.remove("flash");
+        renderRestBar();
+
+        restInterval = setInterval(function () {
+          if (restSec > 1) {
+            restSec--;
+            renderRestBar();
+          } else {
+            restSec = 0;
+            restActive = false;
+            clearInterval(restInterval);
+            renderRestBar();
+            triggerChime("rest");
+            if (dock) {
+              dock.classList.add("flash");
+              setTimeout(function () {
+                dock.classList.remove("flash");
+              }, 1600);
+            }
+            showToast("Rest finished — next set!");
+          }
+        }, 1000);
+      }
+
+      function toggleRest() {
+        if (restActive) {
+          restActive = false;
+          clearInterval(restInterval);
+          renderRestBar();
+        } else {
+          if (restSec <= 0) restSec = 60;
+          startRest(restSec, restCaption);
+        }
+      }
+
+      function adjustRest(delta) {
+        restSec = Math.max(0, restSec + delta);
+        if (restSec === 0 && restActive) {
+          restActive = false;
+          clearInterval(restInterval);
+        }
+        renderRestBar();
+      }
+
+      function skipRest() {
+        clearInterval(restInterval);
+        restActive = false;
+        restSec = 0;
+        restCaption = "Rest Timer";
+        renderRestBar();
+      }
+
+      // ==========================================
+      // 6. TOAST NOTIFICATION
+      // ==========================================
+      var toastTimeout = null;
+
+      function hideToast() {
+        var bar = document.getElementById("toastBar");
+        if (bar) bar.classList.add("hidden");
+      }
+
+      function showToast(msg, actionButtons) {
+        clearTimeout(toastTimeout);
+        var bar = document.getElementById("toastBar");
+        var txt = document.getElementById("toastMessage");
+        var btnWrap = document.getElementById("toastButtons");
+        if (!bar || !txt || !btnWrap) return;
+
+        txt.textContent = msg;
+        btnWrap.innerHTML = "";
+
+        if (actionButtons && actionButtons.length) {
+          for (var i = 0; i < actionButtons.length; i++) {
+            (function (btnInfo) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "toast-action-btn";
+              b.textContent = btnInfo.label;
+              b.addEventListener("click", function () {
+                hideToast();
+                btnInfo.handler();
+              });
+              btnWrap.appendChild(b);
+            })(actionButtons[i]);
+          }
+        } else {
+          toastTimeout = setTimeout(hideToast, 2800);
+        }
+
+        bar.classList.remove("hidden");
+      }
+
+      // ==========================================
+      // 7. GRIP SYNC (PULL-UPS VS CHIN-UPS)
+      // ==========================================
+      function syncGripExercise() {
+        var slot = state.workouts.monWed["8:00 AM"];
+        if (!slot || !slot.exercises || !slot.exercises[0]) return;
+        var ex = slot.exercises[0];
+        if (state.ui.grip === "chinup") {
+          ex.name = "Chin-Ups";
+          ex.note = "Palms facing toward you (underhand). Squeeze biceps & lats at the top.";
+          ex.sets = slot.chinupSets;
+        } else {
+          ex.name = "Pull-Ups";
+          ex.note = "1–3 strict reps, then band-assisted or slow 3-sec negatives.";
+          ex.sets = slot.pullupSets;
+        }
+      }
+
+      function switchGrip(newGrip) {
+        var slot = state.workouts.monWed["8:00 AM"];
+        if (slot && slot.exercises && slot.exercises[0]) {
+          if (state.ui.grip === "chinup") {
+            slot.chinupSets = slot.exercises[0].sets;
+          } else {
+            slot.pullupSets = slot.exercises[0].sets;
+          }
+        }
+        state.ui.grip = newGrip;
+        syncGripExercise();
+        saveWorkouts();
+        saveUI();
+        renderApp();
+      }
+
+      // ==========================================
+      // 8. HTML ESCAPING & UI RENDERING
+      // ==========================================
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderApp() {
+        syncGripExercise();
+
+        // Split Tabs
+        document.getElementById("tabMonWed").classList.toggle("active", state.ui.split === "monWed");
+        document.getElementById("tabTueThu").classList.toggle("active", state.ui.split === "tueThu");
+
+        // Sub-Tabs: 8:00 AM, 10:30 AM, 1:00 PM, History
+        var breakKeys = ["8:00 AM", "10:30 AM", "1:00 PM"];
+        var subHtml = "";
+        for (var i = 0; i < breakKeys.length; i++) {
+          var key = breakKeys[i];
+          var slotObj = state.workouts[state.ui.split][key];
+          var total = 0;
+          var done = 0;
+          for (var e = 0; e < slotObj.exercises.length; e++) {
+            total += slotObj.exercises[e].sets.length;
+            for (var s = 0; s < slotObj.exercises[e].sets.length; s++) {
+              if (slotObj.exercises[e].sets[s].done) done++;
+            }
+          }
+          var complete = total > 0 && done === total;
+          var active = state.ui.subTab === key;
+          subHtml +=
+            '<button type="button" class="sub-tab ' + (active ? "active" : "") + '" data-action="select-subtab" data-subtab="' + key + '">' +
+              '<span class="sub-tab-top">' + key.replace(" AM", "a").replace(" PM", "p") + (complete ? ' <span class="green-dot"></span>' : "") + "</span>" +
+              '<span class="sub-tab-bottom">' + esc(slotObj.short) + "</span>" +
+            "</button>";
+        }
+
+        var histActive = state.ui.subTab === "history";
+        subHtml +=
+          '<button type="button" class="sub-tab ' + (histActive ? "active" : "") + '" data-action="select-subtab" data-subtab="history">' +
+            '<span class="sub-tab-top">History <span class="count-badge">' + state.history.length + "</span></span>" +
+            '<span class="sub-tab-bottom">Logs &amp; Backup</span>' +
+          "</button>";
+
+        document.getElementById("subTabsContainer").innerHTML = subHtml;
+
+        // Toggle Workout vs History View
+        document.getElementById("workoutView").classList.toggle("hidden", histActive);
+        document.getElementById("historyView").classList.toggle("hidden", !histActive);
+
+        if (histActive) {
+          renderHistoryView();
+          return;
+        }
+
+        // Render Active Break Workout
+        var currentSlot = state.workouts[state.ui.split][state.ui.subTab];
+        var splitName = state.ui.split === "monWed" ? "MON/WED" : "TUE/THU";
+        document.getElementById("bannerPill").textContent = splitName + " • " + state.ui.subTab;
+        document.getElementById("bannerTitle").textContent = currentSlot.title;
+        document.getElementById("bannerSub").textContent = currentSlot.tip;
+
+        var totalSets = 0;
+        var doneSets = 0;
+        for (var j = 0; j < currentSlot.exercises.length; j++) {
+          totalSets += currentSlot.exercises[j].sets.length;
+          for (var k = 0; k < currentSlot.exercises[j].sets.length; k++) {
+            if (currentSlot.exercises[j].sets[k].done) doneSets++;
+          }
+        }
+        document.getElementById("bannerCount").textContent = doneSets + " / " + totalSets + " sets";
+
+        // Show Grip Toggle only on Mon/Wed 8:00 AM
+        var showGrip = state.ui.split === "monWed" && state.ui.subTab === "8:00 AM";
+        var gripCard = document.getElementById("gripCard");
+        gripCard.classList.toggle("hidden", !showGrip);
+        if (showGrip) {
+          document.getElementById("btnPullup").classList.toggle("active", state.ui.grip === "pullup");
+          document.getElementById("btnChinup").classList.toggle("active", state.ui.grip === "chinup");
+        }
+
+        // Build Exercise Cards
+        var exHtml = "";
+        for (var exIdx = 0; exIdx < currentSlot.exercises.length; exIdx++) {
+          var ex = currentSlot.exercises[exIdx];
+          var wHeader = ex.isBodyweight ? "Load" : "Weight";
+          var rHeader = ex.unit === "sec" ? "Seconds" : "Reps";
+
+          var rows = "";
+          for (var setIdx = 0; setIdx < ex.sets.length; setIdx++) {
+            var st = ex.sets[setIdx];
+            var wLabel = st.weight > 0 ? st.weight + " lbs" : "BW";
+            var bwCls = st.weight === 0 ? "bw" : "";
+
+            rows +=
+              '<div class="set-row ' + (st.done ? "done" : "") + '">' +
+                '<div class="set-num">' + (setIdx + 1) + "</div>" +
+                '<button type="button" class="weight-trigger ' + bwCls + '" data-action="open-weight" data-ex="' + exIdx + '" data-set="' + setIdx + '">' + wLabel + "</button>" +
+                '<div class="rep-stepper">' +
+                  '<button type="button" class="step-btn" data-action="step-reps" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-delta="-1">&#8722;</button>' +
+                  '<input type="number" inputmode="numeric" class="rep-input" data-action="edit-reps" data-ex="' + exIdx + '" data-set="' + setIdx + '" value="' + st.reps + '" />' +
+                  '<button type="button" class="step-btn" data-action="step-reps" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-delta="1">+</button>' +
+                "</div>" +
+                '<button type="button" class="check-btn ' + (st.done ? "checked" : "") + '" data-action="toggle-check" data-ex="' + exIdx + '" data-set="' + setIdx + '">&#10003;</button>' +
+              "</div>";
+          }
+
+          exHtml +=
+            '<article class="exercise-card">' +
+              '<div class="ex-head">' +
+                "<div>" +
+                  '<div class="ex-name-row">' +
+                    '<span class="ex-name">' + esc(ex.name) + "</span>" +
+                    '<span class="ex-badge">' + esc(ex.badge) + "</span>" +
+                  "</div>" +
+                  '<p class="ex-note">' + esc(ex.note) + "</p>" +
+                "</div>" +
+                '<button type="button" class="ex-timer-btn" data-action="start-ex-rest" data-ex="' + exIdx + '">&#9201; ' + ex.restSeconds + "s</button>" +
+              "</div>" +
+              '<div class="set-grid-head">' +
+                "<div>Set</div>" +
+                "<div>" + wHeader + "</div>" +
+                "<div>" + rHeader + "</div>" +
+                "<div>Done</div>" +
+              "</div>" +
+              '<div class="set-list">' + rows + "</div>" +
+              '<div class="ex-footer">' +
+                (ex.sets.length > 1
+                  ? '<button type="button" class="mini-btn muted" data-action="remove-set" data-ex="' + exIdx + '">&#8722; Remove Set</button>'
+                  : "") +
+                '<button type="button" class="mini-btn" data-action="add-set" data-ex="' + exIdx + '">+ Add Set</button>' +
+              "</div>" +
+            "</article>";
+        }
+
+        document.getElementById("exerciseList").innerHTML = exHtml;
+      }
+
+      function renderHistoryView() {
+        var listEl = document.getElementById("historyList");
+        if (!state.history.length) {
+          listEl.innerHTML =
+            '<div class="empty-card">' +
+              "No saved workouts yet.<br/>Check off your sets during a break and tap <strong>Finish &amp; Save Break</strong>." +
+            "</div>";
+          return;
+        }
+
+        var html = "";
+        for (var i = 0; i < state.history.length; i++) {
+          var entry = state.history[i];
+          var lines = "";
+          for (var j = 0; j < entry.exercises.length; j++) {
+            var ex = entry.exercises[j];
+            var parts = [];
+            for (var k = 0; k < ex.sets.length; k++) {
+              var s = ex.sets[k];
+              var wText = s.weight > 0 ? s.weight + "lb × " : "";
+              var uText = ex.unit === "sec" ? "s" : "";
+              parts.push(wText + s.reps + uText);
+            }
+            lines +=
+              '<div class="history-ex-line">' +
+                '<span class="history-ex-name">' + esc(ex.name) + "</span>" +
+                '<span class="history-ex-detail">' + esc(parts.join(", ")) + "</span>" +
+              "</div>";
+          }
+
+          html +=
+            '<div class="history-item">' +
+              '<div class="history-item-head">' +
+                "<div>" +
+                  '<div class="history-item-title">' + esc(entry.splitLabel + " • " + entry.breakLabel + " (" + entry.title + ")") + "</div>" +
+                  '<div class="history-item-date">' + esc(entry.date) + "</div>" +
+                "</div>" +
+                '<button type="button" class="delete-log-btn" data-action="delete-log" data-index="' + i + '" title="Delete session">&#10005;</button>' +
+              "</div>" +
+              lines +
+            "</div>";
+        }
+        listEl.innerHTML = html;
+      }
+
+      // ==========================================
+      // 9. WEIGHT SELECTOR MODAL
+      // ==========================================
+      function openWeightModal(exIdx, setIdx) {
+        var slot = state.workouts[state.ui.split][state.ui.subTab];
+        var st = slot.exercises[exIdx].sets[setIdx];
+        weightModalTarget = { exIdx: exIdx, setIdx: setIdx, currentWeight: st.weight };
+
+        var chips = '<button type="button" class="weight-chip ' + (st.weight === 0 ? "selected" : "") + '" data-action="pick-weight" data-weight="0">BW</button>';
+        for (var i = 0; i < DUMBBELL_LIST.length; i++) {
+          var w = DUMBBELL_LIST[i];
+          chips +=
+            '<button type="button" class="weight-chip ' + (st.weight === w ? "selected" : "") + '" data-action="pick-weight" data-weight="' + w + '">' + w + " lb</button>";
+        }
+        document.getElementById("weightGrid").innerHTML = chips;
+
+        var customInp = document.getElementById("customWeightInput");
+        customInp.value = st.weight > 0 ? String(st.weight) : "";
+        document.getElementById("weightModal").classList.remove("hidden");
+      }
+
+      function closeWeightModal() {
+        document.getElementById("weightModal").classList.add("hidden");
+      }
+
+      function setSingleSetWeight(val) {
+        var slot = state.workouts[state.ui.split][state.ui.subTab];
+        slot.exercises[weightModalTarget.exIdx].sets[weightModalTarget.setIdx].weight = val;
+        saveWorkouts();
+        closeWeightModal();
+        renderApp();
+      }
+
+      function setAllSetsWeight() {
+        var customInp = document.getElementById("customWeightInput");
+        var parsed = parseFloat(customInp.value);
+        var val = !isNaN(parsed) && parsed >= 0 ? parsed : weightModalTarget.currentWeight;
+
+        var slot = state.workouts[state.ui.split][state.ui.subTab];
+        var ex = slot.exercises[weightModalTarget.exIdx];
+        for (var i = 0; i < ex.sets.length; i++) {
+          ex.sets[i].weight = val;
+        }
+        saveWorkouts();
+        closeWeightModal();
+        renderApp();
+        showToast("Updated all " + ex.name + " sets to " + (val > 0 ? val + " lbs" : "Bodyweight"));
+      }
+
+      // ==========================================
+      // 10. BACKUP EXPORT & IMPORT
+      // ==========================================
+      function createBackupJson() {
+        syncGripExercise();
+        return JSON.stringify({
+          app: "15-Min Break Workout Tracker",
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          workouts: state.workouts,
+          history: state.history,
+          ui: state.ui
+        }, null, 2);
+      }
+
+      function exportJsonFile() {
+        var jsonStr = createBackupJson();
+        var d = new Date();
+        var dateTag = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        var fileName = "15min-workout-backup-" + dateTag + ".json";
+
+        try {
+          var blob = new Blob([jsonStr], { type: "application/json" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () {
+            URL.revokeObjectURL(url);
+          }, 1500);
+          showToast("Exported " + fileName);
+        } catch (err) {
+          copyBackupCode();
+        }
+      }
+
+      function copyBackupCode() {
+        var jsonStr = createBackupJson();
+        var temp = document.createElement("textarea");
+        temp.value = jsonStr;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "fixed";
+        temp.style.top = "-9999px";
+        document.body.appendChild(temp);
+        temp.select();
+        temp.setSelectionRange(0, jsonStr.length);
+
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(temp);
+
+        if (ok) {
+          showToast("Backup code copied to clipboard!");
+        } else {
+          var box = document.getElementById("pasteCodeBox");
+          var area = document.getElementById("pasteCodeInput");
+          if (box && area) {
+            box.classList.remove("hidden");
+            area.value = jsonStr;
+            area.focus();
+            area.select();
+            showToast("Select and copy the backup code below!");
+          }
+        }
+      }
+
+      function restoreBackupData(rawStr) {
+        if (!rawStr || !rawStr.trim()) {
+          showToast("Backup text is empty.");
+          return;
+        }
+
+        var data = null;
+        try {
+          data = JSON.parse(rawStr.trim());
+        } catch (err) {
+          showToast("Invalid JSON backup format.");
+          return;
+        }
+
+        if (!data || typeof data !== "object" || !data.workouts || !data.workouts.monWed || !data.workouts.tueThu) {
+          showToast("Backup file does not match this tracker.");
+          return;
+        }
+
+        state.workouts = data.workouts;
+        state.history = Array.isArray(data.history) ? data.history : [];
+        if (data.ui && typeof data.ui === "object") {
+          if (data.ui.split === "monWed" || data.ui.split === "tueThu") state.ui.split = data.ui.split;
+          if (data.ui.grip === "pullup" || data.ui.grip === "chinup") state.ui.grip = data.ui.grip;
+        }
+
+        syncGripExercise();
+        saveWorkouts();
+        saveHistory();
+        saveUI();
+
+        var box = document.getElementById("pasteCodeBox");
+        var area = document.getElementById("pasteCodeInput");
+        if (area) area.value = "";
+        if (box) box.classList.add("hidden");
+
+        var banner = document.getElementById("backupStatusBanner");
+        var msg = "Restored " + state.history.length + " saved session" + (state.history.length === 1 ? "" : "s") + " & custom weights!";
+        if (banner) {
+          banner.textContent = msg;
+          banner.classList.remove("hidden");
+        }
+        renderApp();
+        showToast(msg);
+      }
+
+      // ==========================================
+      // 11. GLOBAL DOCUMENT EVENT DELEGATION
+      // ==========================================
+      document.addEventListener("click", function (e) {
+        var el = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
+        if (!el) return;
+
+        var action = el.getAttribute("data-action");
+
+        if (action === "modal-backdrop") {
+          if (e.target === el) closeWeightModal();
+          return;
+        }
+
+        if (action === "toggle-break-clock") {
+          toggleBreakClock();
+        } else if (action === "reset-break-clock") {
+          resetBreakClock();
+        } else if (action === "select-split") {
+          state.ui.split = el.getAttribute("data-split");
+          if (state.ui.subTab === "history") state.ui.subTab = "8:00 AM";
+          saveUI();
+          renderApp();
+        } else if (action === "select-subtab") {
+          state.ui.subTab = el.getAttribute("data-subtab");
+          saveUI();
+          renderApp();
+        } else if (action === "set-grip") {
+          switchGrip(el.getAttribute("data-grip"));
+        } else if (action === "toggle-check") {
+          var exIdx = parseInt(el.getAttribute("data-ex"), 10);
+          var setIdx = parseInt(el.getAttribute("data-set"), 10);
+          var slot = state.workouts[state.ui.split][state.ui.subTab];
+          var ex = slot.exercises[exIdx];
+          var st = ex.sets[setIdx];
+          st.done = !st.done;
+          saveWorkouts();
+          renderApp();
+          if (st.done) {
+            startRest(ex.restSeconds, ex.name + " • Set " + (setIdx + 1));
+          }
+        } else if (action === "step-reps") {
+          var exIdx2 = parseInt(el.getAttribute("data-ex"), 10);
+          var setIdx2 = parseInt(el.getAttribute("data-set"), 10);
+          var delta = parseInt(el.getAttribute("data-delta"), 10);
+          var st2 = state.workouts[state.ui.split][state.ui.subTab].exercises[exIdx2].sets[setIdx2];
+          st2.reps = Math.max(1, (parseInt(st2.reps, 10) || 0) + delta);
+          saveWorkouts();
+          renderApp();
+        } else if (action === "open-weight") {
+          var exIdx3 = parseInt(el.getAttribute("data-ex"), 10);
+          var setIdx3 = parseInt(el.getAttribute("data-set"), 10);
+          openWeightModal(exIdx3, setIdx3);
+        } else if (action === "close-modal") {
+          closeWeightModal();
+        } else if (action === "pick-weight") {
+          var w = parseFloat(el.getAttribute("data-weight"));
+          weightModalTarget.currentWeight = w;
+          setSingleSetWeight(w);
+        } else if (action === "apply-custom-weight") {
+          var inp = document.getElementById("customWeightInput");
+          var num = parseFloat(inp.value);
+          if (isNaN(num) || num < 0) {
+            showToast("Enter a valid weight (0 or higher)");
+            return;
+          }
+          weightModalTarget.currentWeight = num;
+          setSingleSetWeight(num);
+        } else if (action === "apply-weight-all") {
+          setAllSetsWeight();
+        } else if (action === "start-ex-rest") {
+          var exIdx4 = parseInt(el.getAttribute("data-ex"), 10);
+          var ex4 = state.workouts[state.ui.split][state.ui.subTab].exercises[exIdx4];
+          startRest(ex4.restSeconds, ex4.name);
+        } else if (action === "add-set") {
+          var exIdx5 = parseInt(el.getAttribute("data-ex"), 10);
+          var ex5 = state.workouts[state.ui.split][state.ui.subTab].exercises[exIdx5];
+          var prev = ex5.sets[ex5.sets.length - 1] || { weight: 25, reps: 10 };
+          ex5.sets.push({ weight: prev.weight, reps: prev.reps, done: false });
+          saveWorkouts();
+          renderApp();
+        } else if (action === "remove-set") {
+          var exIdx6 = parseInt(el.getAttribute("data-ex"), 10);
+          var ex6 = state.workouts[state.ui.split][state.ui.subTab].exercises[exIdx6];
+          if (ex6.sets.length > 1) {
+            ex6.sets.pop();
+            saveWorkouts();
+            renderApp();
+          }
+        } else if (action === "preset-rest") {
+          var s = parseInt(el.getAttribute("data-sec"), 10);
+          startRest(s, s + "s Rest");
+        } else if (action === "adj-rest") {
+          adjustRest(parseInt(el.getAttribute("data-delta"), 10));
+        } else if (action === "toggle-rest") {
+          toggleRest();
+        } else if (action === "skip-rest") {
+          skipRest();
+        } else if (action === "finish-break") {
+          var curSlot = state.workouts[state.ui.split][state.ui.subTab];
+          var completedEx = [];
+          for (var a = 0; a < curSlot.exercises.length; a++) {
+            var itemEx = curSlot.exercises[a];
+            var doneList = [];
+            for (var b = 0; b < itemEx.sets.length; b++) {
+              if (itemEx.sets[b].done) {
+                doneList.push({ weight: itemEx.sets[b].weight, reps: itemEx.sets[b].reps });
+              }
+            }
+            if (doneList.length > 0) {
+              completedEx.push({ name: itemEx.name, unit: itemEx.unit, sets: doneList });
+            }
+          }
+
+          if (!completedEx.length) {
+            showToast("Check off at least 1 set before saving!");
+            return;
+          }
+
+          var stamp = new Date().toLocaleDateString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit"
+          });
+
+          state.history.unshift({
+            id: Date.now(),
+            date: stamp,
+            splitLabel: state.ui.split === "monWed" ? "Mon/Wed" : "Tue/Thu",
+            breakLabel: state.ui.subTab,
+            title: curSlot.title,
+            exercises: completedEx
+          });
+          saveHistory();
+
+          for (var c = 0; c < curSlot.exercises.length; c++) {
+            for (var d = 0; d < curSlot.exercises[c].sets.length; d++) {
+              curSlot.exercises[c].sets[d].done = false;
+            }
+          }
+          saveWorkouts();
+          skipRest();
+          renderApp();
+          showToast("Break saved to History!");
+        } else if (action === "clear-checks") {
+          showToast("Clear checkmarks for this break?", [
+            {
+              label: "Yes, Clear",
+              handler: function () {
+                var curSlot = state.workouts[state.ui.split][state.ui.subTab];
+                for (var c = 0; c < curSlot.exercises.length; c++) {
+                  for (var d = 0; d < curSlot.exercises[c].sets.length; d++) {
+                    curSlot.exercises[c].sets[d].done = false;
+                  }
+                }
+                saveWorkouts();
+                renderApp();
+              }
+            },
+            { label: "Cancel", handler: function () {} }
+          ]);
+        } else if (action === "delete-log") {
+          var idx = parseInt(el.getAttribute("data-index"), 10);
+          if (!isNaN(idx) && state.history[idx]) {
+            state.history.splice(idx, 1);
+            saveHistory();
+            renderApp();
+            showToast("Session deleted.");
+          }
+        } else if (action === "clear-all-history") {
+          if (!state.history.length) return;
+          showToast("Delete all workout history?", [
+            {
+              label: "Delete All",
+              handler: function () {
+                state.history = [];
+                saveHistory();
+                renderApp();
+              }
+            },
+            { label: "Cancel", handler: function () {} }
+          ]);
+        } else if (action === "export-json") {
+          exportJsonFile();
+        } else if (action === "trigger-import") {
+          var fInput = document.getElementById("jsonFileInput");
+          if (fInput) {
+            fInput.value = "";
+            fInput.click();
+          }
+        } else if (action === "copy-code") {
+          copyBackupCode();
+        } else if (action === "toggle-paste") {
+          var pBox = document.getElementById("pasteCodeBox");
+          if (pBox) pBox.classList.toggle("hidden");
+        } else if (action === "restore-code") {
+          var pArea = document.getElementById("pasteCodeInput");
+          restoreBackupData(pArea ? pArea.value : "");
+        }
+      });
+
+      // Input & Change Delegation for Reps and File Picker
+      document.addEventListener("input", function (e) {
+        var el = e.target;
+        if (!el || el.getAttribute("data-action") !== "edit-reps") return;
+        var exIdx = parseInt(el.getAttribute("data-ex"), 10);
+        var setIdx = parseInt(el.getAttribute("data-set"), 10);
+        var val = parseInt(el.value, 10);
+        if (!isNaN(val) && val >= 0) {
+          state.workouts[state.ui.split][state.ui.subTab].exercises[exIdx].sets[setIdx].reps = val;
+          saveWorkouts();
+        }
+      });
+
+      document.addEventListener("change", function (e) {
+        var el = e.target;
+        if (!el) return;
+
+        if (el.id === "jsonFileInput") {
+          var file = el.files && el.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            restoreBackupData(ev.target ? ev.target.result : "");
+          };
+          reader.onerror = function () {
+            showToast("Unable to read backup file.");
+          };
+          reader.readAsText(file);
+          return;
+        }
+
+        if (el.getAttribute("data-action") === "edit-reps") {
+          var exIdx = parseInt(el.getAttribute("data-ex"), 10);
+          var setIdx = parseInt(el.getAttribute("data-set"), 10);
+          var val = parseInt(el.value, 10);
+          state.workouts[state.ui.split][state.ui.subTab].exercises[exIdx].sets[setIdx].reps = !isNaN(val) && val > 0 ? val : 1;
+          saveWorkouts();
+          renderApp();
+        }
+      });
+
+      // ==========================================
+      // 12. INITIAL BOOT
+      // ==========================================
+      renderBreakClock();
+      renderRestBar();
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
